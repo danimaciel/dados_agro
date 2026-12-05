@@ -49,11 +49,24 @@ culturas_mun <- perfil %>%
   transmute(c = terr_cod, p = str_remove(produto, "\\s*\\(.*$|\\*$"), v = part_valor,
             g = atividade_nome, gp = pct_65mais_na_atividade, gr = r1(razao_65_por_menos35_na_atividade))
 
+estimativa <- NULL
+if (file.exists("dados/indicadores/estimativa_produtos.csv.gz")) {
+  estimativa <- read_csv("dados/indicadores/estimativa_produtos.csv.gz", show_col_types = FALSE,
+                         col_types = cols(.default = "c", razao_65_por_menos25 = "d", pct_65mais = "d",
+                                          N_oficial = "d", razao_todos_produtores = "d", cobertura = "d")) %>%
+    mutate(s = sx(sexo)) %>%
+    select(nv = nivel, tc = terr_cod, tn = terr_nome, pc = produto_cod, p = produto, s,
+           r = razao_65_por_menos25, pct = pct_65mais, N = N_oficial, rt = razao_todos_produtores, cob = cobertura) %>%
+    mutate(across(c(r, pct, rt), r1), cob = round(cob, 3), p = str_remove(p, "\\s*\\*$")) %>%
+    pivot_wider(names_from = s, values_from = c(r, pct, rt), names_sep = "_") %>%
+    select(-any_of(c("rt_M", "rt_H", "pct_M", "pct_H")))
+}
+
 saida <- list(
   meta = list(tabela_censo = cfg$tabela, ano_pam = max(perfil$ano_pam),
               gerado = format(Sys.Date(), "%d/%m/%Y")),
   brasil = brasil, grupos = grupos, regioes = regioes, ufs = ufs,
-  especializados = especializados, municipios = municipios, culturas = culturas_mun
+  especializados = especializados, estimativa = estimativa, municipios = municipios, culturas = culturas_mun
 )
 
 dir.create("../docs/envelhecimento_no_campo", recursive = TRUE, showWarnings = FALSE)

@@ -64,6 +64,18 @@ if (file.exists("dados/indicadores/municipios_especializados.csv.gz")) {
   checar(abs(sum(bruto$valor) - alvo$n_65mais) < 1, "Especializados: soma de 65+ não bate com o bruto")
 }
 
+# 7. Estimativa por produto: mulheres + homens = total, cobertura até 100%, percentuais válidos
+if (file.exists("dados/indicadores/estimativa_produtos.csv.gz")) {
+  ep <- read_csv("dados/indicadores/estimativa_produtos.csv.gz", show_col_types = FALSE,
+                 col_types = cols(.default = "c", est_65mais = "d", est_menos25 = "d", cobertura = "d", pct_65mais = "d"))
+  soma <- ep %>% group_by(nivel, terr_cod, produto_cod) %>%
+    summarise(d65 = est_65mais[sexo == "Total"] - sum(est_65mais[sexo != "Total"]),
+              d25 = est_menos25[sexo == "Total"] - sum(est_menos25[sexo != "Total"]), .groups = "drop")
+  checar(all(abs(soma$d65) < 0.01 & abs(soma$d25) < 0.01), "Estimativa: mulheres + homens não somam o total")
+  checar(all(ep$cobertura <= 1.01, na.rm = TRUE), "Estimativa: soma municipal maior que o total oficial")
+  checar(all(ep$pct_65mais >= 0 & ep$pct_65mais <= 100, na.rm = TRUE), "Estimativa: percentual fora de 0 a 100")
+}
+
 if (length(erros)) {
   stop("A conferência falhou:\n- ", paste(erros, collapse = "\n- "))
 }

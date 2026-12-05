@@ -28,7 +28,9 @@ O script instala os pacotes que faltarem e roda as cinco etapas:
 | 1 | `R/01_descobrir_tabelas.R` | Procura no IBGE as tabelas do Censo 2017 que cruzam idade do produtor com atividade e sexo, e escolhe a melhor (`config/censo.csv`). Só roda na primeira vez. |
 | 2 | `R/02_coletar_censo.R` | Coleta o número de estabelecimentos por idade, atividade e sexo, para Brasil, regiões, UFs e municípios. |
 | 3 | `R/03_coletar_pam.R` | Coleta a PAM (área colhida e valor da produção) de 2017 e do último ano. |
+| 3b | `R/03b_coletar_produtos.R` | Coleta o número de estabelecimentos com cada produto, por município (tabelas 6955 e 6957). |
 | 4 | `R/04_indicadores.R` | Calcula os indicadores e o perfil produtivo municipal. |
+| 4b | `R/04b_estimativa_produtos.R` | Estima o envelhecimento dos produtores de cada produto. |
 | 5 | `R/05_conferir.R` | Refaz as contas a partir dos dados brutos e para se algo não bater. |
 | 6 | `R/06_pagina.R` | Prepara os dados da página (`docs/envelhecimento_no_campo/dados.js`). |
 
@@ -41,6 +43,7 @@ Também dá para rodar pelo GitHub: na aba **Actions**, escolha "Envelhecimento 
 - `dados/indicadores/envelhecimento.csv.gz`: um indicador por território, atividade e sexo, com as contagens, a frase pronta e, quando vazio, o motivo.
 - `dados/indicadores/perfil_municipal.csv.gz`: as três culturas de maior valor de produção em cada município (PAM do último ano) e o envelhecimento no grupo de atividade correspondente do Censo.
 - `dados/indicadores/municipios_especializados.csv.gz`: indicadores do conjunto de municípios especializados em cada cultura, no grupo de atividade da cultura e em todas as atividades.
+- `dados/indicadores/estimativa_produtos.csv.gz`: estimativa do envelhecimento dos produtores de cada produto, para Brasil, regiões e UFs, com a comparação com o método mais largo (todos os produtores dos municípios que têm o produto).
 - `dados/indicadores/municipios_especializados_lista.csv.gz`: quais municípios entram em cada cultura, com a participação dela no valor da produção.
 - `dados/sidra/`: os dados brutos do IBGE, como vieram.
 - `dados/metadados/situacao_coleta.csv`: quando cada fonte foi atualizada e se houve problema.
@@ -55,6 +58,8 @@ Também dá para rodar pelo GitHub: na aba **Actions**, escolha "Envelhecimento 
 - **Sigilo**: valores omitidos pelo IBGE (X) nunca viram zero. O indicador fica vazio e o motivo é registrado.
 - **Regiões e UFs** vêm direto do IBGE, nunca da soma de municípios.
 - **"Não se aplica"** (estabelecimentos sem produtor com idade, como os de governos e instituições) fica fora do denominador.
+
+- **Estimativa por produto**: em cada município, os estabelecimentos com o produto (tabelas 6955 e 6957, contando o produto como atividade principal ou não) recebem a estrutura de idade e sexo dos produtores do grupo de atividade do produto (lavoura permanente ou temporária). A soma dos municípios dá UF, região e Brasil. A suposição é que, dentro do município, quem tem o produto tem a mesma estrutura de idade e sexo dos demais produtores do seu grupo. Onde o grupo não tem produtores com idade declarada, usa-se a estrutura de todos os produtores do município (`peso_fallback` mostra quanto). Municípios com o número de estabelecimentos em sigilo ficam de fora (`cobertura` mostra quanto do total oficial entrou). A coluna `razao_todos_produtores` repete o método mais largo, usado no painel Café em Números: todos os produtores, de qualquer atividade, dos municípios que têm o produto.
 
 ## Limites
 

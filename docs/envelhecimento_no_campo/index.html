@@ -106,6 +106,20 @@
   </div>
 </section>
 
+<section id="sec-prod">
+  <div class="wrap">
+    <h2>Por produto (estimativa)</h2>
+    <p class="intro">O Censo não publica a idade do produtor por produto. Esta estimativa usa, em cada município, o número de estabelecimentos com o produto e a idade dos produtores do grupo de atividade dele (lavoura permanente ou temporária), e soma os municípios. Supõe que, dentro do município, quem tem o produto tem a mesma idade dos demais produtores do seu grupo.</p>
+    <div class="controles">
+      <select id="sel-prod-terr" aria-label="Território"></select>
+      <div class="seg" data-alvo="prod"><button aria-pressed="true" data-v="T">Total</button><button aria-pressed="false" data-v="MH">Mulheres e homens</button></div>
+      <div class="legenda" id="leg-prod"></div>
+    </div>
+    <div id="graf-prod"></div>
+    <p class="nota" id="nota-prod"></p>
+  </div>
+</section>
+
 <section>
   <div class="wrap">
     <h2>Onde uma cultura domina</h2>
@@ -214,13 +228,47 @@ document.querySelectorAll(".seg").forEach(seg => seg.addEventListener("click", e
   const bt = e.target.closest("button"); if (!bt) return;
   seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === bt));
   estado[seg.dataset.alvo] = bt.dataset.v;
-  seg.dataset.alvo === "grupos" ? desenharGrupos() : desenharUFs();
+  if (seg.dataset.alvo === "grupos") desenharGrupos();
+  if (seg.dataset.alvo === "ufs") desenharUFs();
 }));
 const regs = D.regioes.slice().sort((a, b) => b.razao_T - a.razao_T);
 document.getElementById("intro-uf").textContent =
   `Por região, a razão vai de ${fmt(regs[regs.length - 1].razao_T)} no ${regs[regs.length - 1].nome} a ${fmt(regs[0].razao_T)} no ${regs[0].nome}. ` +
   `Entre os estados, a diferença é ainda maior.`;
 desenharGrupos(); desenharUFs();
+
+
+// estimativa por produto
+const EST = D.estimativa || [];
+if (!EST.length) document.getElementById("sec-prod").style.display = "none";
+const MIN_N = { brasil: 2000, regiao: 500, uf: 200 };
+const selPT = document.getElementById("sel-prod-terr");
+const terrs = [...new Map(EST.map(e => [e.nv + e.tc, e])).values()]
+  .sort((a, b) => ["brasil", "regiao", "uf"].indexOf(a.nv) - ["brasil", "regiao", "uf"].indexOf(b.nv) || a.tn.localeCompare(b.tn));
+selPT.innerHTML = terrs.map(t => `<option value="${t.nv}|${t.tc}">${t.nv === "regiao" ? "Região " : ""}${t.tn}</option>`).join("");
+estado.prod = "T";
+function desenharProdutos() {
+  const [nv, tc] = selPT.value.split("|");
+  const s = estado.prod === "T" ? ["T"] : ["M", "H"];
+  const ls = EST.filter(e => e.nv === nv && e.tc === tc && e.N >= MIN_N[nv] && e.r_T != null)
+    .map(e => ({ rotulo: e.p, T: e.r_T, M: e.r_M, H: e.r_H, pT: e.pct_T, n: e.N, rt: e.rt_T, cob: e.cob }))
+    .sort((a, b) => b.T - a.T);
+  legenda(document.getElementById("leg-prod"), s);
+  barras(document.getElementById("graf-prod"), ls, s,
+    (l, x) => `<b>${l.rotulo}</b><br>${NOME[x]}: ${fmt(l[x])} com 65+ para cada um com menos de 25 (estimativa)<br>${fmt(l.pT)}% com 65 anos ou mais<br>${fmtInt(l.n)} estabelecimentos com o produto` +
+      (l.rt != null ? `<br>Todos os produtores dos municípios com o produto: ${fmt(l.rt)}` : ""),
+    [{ t: "Produto", f: l => l.rotulo }, { t: "Razão (estimativa)", f: l => fmt(l.T) }, { t: "Mulheres", f: l => fmt(l.M) },
+     { t: "Homens", f: l => fmt(l.H) }, { t: "% 65+", f: l => fmt(l.pT) }, { t: "Estabelecimentos", f: l => fmtInt(l.n) },
+     { t: "Todos os produtores dos municípios", f: l => fmt(l.rt) }, { t: "Cobertura", f: l => l.cob != null ? fmt(100 * l.cob, 0) + "%" : "" }]);
+  document.getElementById("nota-prod").textContent =
+    `Aparecem os produtos com pelo menos ${fmtInt(MIN_N[nv])} estabelecimentos e 30 produtores jovens estimados no território. ` +
+    `"Todos os produtores dos municípios" é o método mais largo, que soma todos os produtores, de qualquer atividade, dos municípios que têm o produto. "Cobertura" é a parte do total oficial de estabelecimentos que entrou na conta (municípios em sigilo ficam de fora).`;
+}
+selPT.addEventListener("change", desenharProdutos);
+document.querySelector('.seg[data-alvo="prod"]').addEventListener("click", e => {
+  const bt = e.target.closest("button"); if (!bt) return; estado.prod = bt.dataset.v; desenharProdutos();
+});
+if (EST.length) desenharProdutos();
 
 // municípios especializados
 const esp = D.especializados.map(o => ({ rotulo: `${o.cultura} (${o.n_municipios})`, T: o.razao_T, M: o.razao_M, H: o.razao_H, pT: o.pct_T, n: o.n_municipios, cultura: o.cultura }))
@@ -273,6 +321,7 @@ document.getElementById("metodo").innerHTML = [
   `<b>Fonte:</b> IBGE, Censo Agropecuário 2017 (tabela ${D.meta.tabela_censo}), e Produção Agrícola Municipal (PAM, tabela 5457), via API SIDRA.`,
   `<b>Quem é o produtor:</b> a pessoa que dirige o estabelecimento. O Censo registra um por estabelecimento; o indicador não inclui as outras pessoas da família que trabalham.`,
   `<b>Jovem:</b> menos de 25 anos no Brasil, nas regiões, nos estados e nos municípios especializados; menos de 35 anos em cada município. A razão só aparece com pelo menos 30 jovens no recorte.`,
+  `<b>Estimativa por produto:</b> em cada município, os estabelecimentos com o produto (tabelas 6955 e 6957) recebem a estrutura de idade e sexo dos produtores do grupo de atividade do produto; a soma dos municípios dá o estado, a região e o Brasil. Onde o grupo não tem produtores com idade declarada, usa-se a estrutura de todos os produtores do município.`,
   `<b>Grupo de atividade, não cultura:</b> nas tabelas públicas do Censo, a idade do produtor só cruza com o grupo de atividade principal (lavoura temporária, lavoura permanente, pecuária...).`,
   `<b>Mulheres:</b> quando o casal dirige junto, o Censo costuma registrar o homem, então a direção das mulheres fica subestimada.`,
   `<b>Anos diferentes:</b> o Censo é de 2017. A especialização dos municípios usa a PAM de 2017; as culturas na ficha do município usam a PAM de ${D.meta.ano_pam}.`
