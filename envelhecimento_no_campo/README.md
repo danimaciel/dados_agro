@@ -7,7 +7,7 @@ Este projeto calcula, a partir do Censo Agropecuário 2017 do IBGE:
 - **Razão de envelhecimento**: para cada produtor com menos de 25 anos, quantos têm 65 anos ou mais.
 - **Percentual de 65 anos ou mais**: parcela dos estabelecimentos dirigidos por quem tem 65 anos ou mais.
 
-Os dois aparecem por atividade econômica do estabelecimento, por sexo do produtor (total, mulheres e homens) e por território (Brasil, Grandes Regiões, UFs e municípios). Junto, o perfil produtivo de cada município, pela Produção Agrícola Municipal (PAM), mostra as principais culturas e o envelhecimento em cada uma delas.
+Os dois aparecem por grupo de atividade econômica do estabelecimento, por sexo do produtor (total, mulheres e homens) e por território (Brasil, Grandes Regiões, UFs e municípios). Junto, o perfil produtivo de cada município, pela Produção Agrícola Municipal (PAM), mostra as principais culturas e o envelhecimento em cada uma delas.
 
 Exemplo de leitura: *"Para cada produtora com menos de 25 anos, há 4,2 com 65 anos ou mais. Quem tem 65 anos ou mais dirige 31,5% dos estabelecimentos."* (número ilustrativo)
 
@@ -52,7 +52,7 @@ Também dá para rodar pelo GitHub: na aba **Actions**, escolha "Envelhecimento 
 
 ## Limites
 
-- **Atividade principal, não produto.** O Censo cruza a idade do produtor com a atividade principal do estabelecimento. Um estabelecimento que tem café como atividade secundária não entra em "café". O recorte por produto da PAM não tem idade do produtor; a ligação entre os dois é feita por `config/ponte_pam_censo.csv`, que deve ser revisada (veja a coluna `confianca`).
+- **Grupo de atividade, não cultura.** Nas tabelas públicas do Censo 2017, a idade do produtor só cruza com o **grupo** de atividade econômica principal (lavoura temporária, lavoura permanente, horticultura e floricultura, pecuária, florestas, aquicultura, pesca, sementes e mudas). Nenhuma tabela com idade abre a classe de atividade (café, soja, laranja...). O recorte por cultura da PAM não tem idade do produtor; a ligação entre os dois é feita por `config/ponte_pam_censo.csv` e é aproximada. A lista de tabelas avaliadas está em `config/candidatas.csv`.
 - **Anos diferentes.** O Censo é de 2017; a PAM do perfil municipal é do último ano disponível. A PAM de 2017 também é coletada, para quem quiser comparar na mesma base.
 - **Direção pelo casal.** Quando o casal dirige junto, o Censo costuma registrar o homem. A participação das mulheres na direção fica subestimada.
 - O Censo Agropecuário 2027 deve trazer dados novos e um tema de sucessão rural; o projeto foi montado para receber a nova tabela trocando só `config/censo.csv`.

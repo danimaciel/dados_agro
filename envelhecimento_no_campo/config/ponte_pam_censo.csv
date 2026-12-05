@@ -1,15 +1,4 @@
 produto_regex,atividade_regex,confianca,observacao
-^Café,café,alta,
-^Cacau,cacau,alta,
-^Laranja,laranja,alta,
-^Uva,uva,alta,
-^Soja,soja,alta,
-^Cana-de-açúcar,cana,alta,
-^Fumo,fumo,alta,
-^Algodão,algod,alta,
-^(Arroz|Milho|Trigo|Sorgo|Aveia|Cevada|Centeio|Triticale),cereais,alta,
-^(Amendoim|Girassol|Mamona|Linho|Colza),oleaginosas,media,conferir o nome da classe na API
-^(Abacate|Banana|Caqui|Figo|Goiaba|Limão|Maçã|Mamão|Manga|Maracujá|Marmelo|Noz|Pera|Pêssego|Tangerina|Açaí|Coco-da-baía|Castanha de caju),frutas,media,classe de frutas de lavoura permanente exceto laranja e uva
-^(Borracha|Chá-da-índia|Dendê|Erva-mate|Pimenta-do-reino|Urucum|Palmito|Guaraná|Sisal),permanente.*n[aã]o especificad,media,conferir caso a caso
-^(Feijão|Mandioca|Batata-doce|Abacaxi|Melancia|Melão|Fava|Ervilha|Juta|Malva|Rami),tempor[aá]ria.*n[aã]o especificad,media,conferir caso a caso
-^(Tomate|Alho|Cebola|Batata-inglesa),hort,baixa,classificação na CNAE varia; revisar
+^(Café|Cacau|Laranja|Uva|Abacate|Banana|Caqui|Figo|Goiaba|Limão|Maçã|Mamão|Manga|Maracujá|Marmelo|Noz|Pera|Pêssego|Tangerina|Açaí|Coco-da-baía|Castanha de caju|Borracha|Chá-da-índia|Dendê|Erva-mate|Pimenta-do-reino|Urucum|Palmito|Guaraná|Sisal|Azeitona),permanente,alta,lavoura permanente
+^(Tomate|Alho|Cebola|Batata-inglesa),tempor,baixa,no Censo podem estar em horticultura; revisar
+.,tempor,media,demais produtos da PAM tratados como lavoura temporária

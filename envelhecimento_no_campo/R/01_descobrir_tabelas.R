@@ -44,7 +44,8 @@ ler_meta <- function(tab) {
   vars <- map_dfr(m$variaveis, ~ tibble(id = .x$id, nome = .x$nome))
   var_estab <- vars %>% filter(str_detect(nome, regex("estabelecimentos", TRUE)),
                                !str_detect(nome, regex("^[ÁA]rea|percentual|valor|propor", TRUE)))
-  periodos <- map_chr(m$periodos, ~ as.character(.x$id))
+  per <- m$periodicidade
+  periodos <- if (!is.null(per$inicio)) as.character(seq(as.integer(per$inicio), as.integer(per$fim))) else character()
   tibble(
     tabela = tab,
     nome = m$nome,
@@ -71,7 +72,9 @@ meta <- meta %>%
       1 * (!is.na(c_grupo_atividade) & is.na(c_atividade)) +
       2 * (!is.na(c_sexo)) + 2 * tem_municipio + 1 * (!is.na(variavel)) + 5 * censo_2017
   ) %>%
-  arrange(desc(pontos))
+  # desempate: preferir "sexo do produtor" e a tabela com menos classificações extras
+  mutate(prefere = str_detect(nome, regex("sexo do produtor", TRUE))) %>%
+  arrange(desc(pontos), desc(prefere), nchar(nome))
 
 write_csv(meta, "config/candidatas.csv", na = "")
 message("\nMelhores candidatas:")
