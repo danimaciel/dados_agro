@@ -21,8 +21,16 @@ tabelas <- map_dfr(censo, function(p) {
 })
 
 # Só o Censo 2017 e só tabelas que mencionam idade
-cand <- tabelas %>% filter(str_detect(nome, regex("idade", TRUE)))
-message(nrow(cand), " tabelas do Censo Agropecuário mencionam idade. Lendo os metadados...")
+# "idade" como palavra inteira (evita propriedade, quantidade...) e só tabelas do
+# Censo 2017, que no SIDRA têm números a partir de 6000
+cand <- tabelas %>%
+  filter(str_detect(nome, regex("\\bidade\\b|faixa et", TRUE)),
+         suppressWarnings(as.integer(tabela)) >= 6000)
+if (nrow(cand) < 3) {
+  message("Poucas tabelas citam idade no nome; lendo os metadados de todas as tabelas do Censo 2017.")
+  cand <- tabelas %>% filter(suppressWarnings(as.integer(tabela)) >= 6000)
+}
+message(nrow(cand), " tabelas candidatas. Lendo os metadados...")
 
 ler_meta <- function(tab) {
   m <- tryCatch(fromJSON(ibge_get(paste0(meta_url, "/", tab, "/metadados")), simplifyVector = FALSE),
@@ -34,7 +42,8 @@ ler_meta <- function(tab) {
     if (length(i)) cls[[i[1]]]$id else NA
   }
   vars <- map_dfr(m$variaveis, ~ tibble(id = .x$id, nome = .x$nome))
-  var_estab <- vars %>% filter(str_detect(nome, regex("^N[uú]mero de estabelecimentos", TRUE)))
+  var_estab <- vars %>% filter(str_detect(nome, regex("estabelecimentos", TRUE)),
+                               !str_detect(nome, regex("^[ÁA]rea|percentual|valor|propor", TRUE)))
   periodos <- map_chr(m$periodos, ~ as.character(.x$id))
   tibble(
     tabela = tab,
@@ -58,14 +67,17 @@ meta <- meta %>%
   mutate(
     censo_2017 = str_detect(anos, "2017"),
     tem_municipio = str_detect(niveis, "N6"),
-    pontos = 4 * !is.na(c_idade) + 3 * !is.na(c_atividade) + 1 * (!is.na(c_grupo_atividade) & is.na(c_atividade)) +
-      2 * !is.na(c_sexo) + 2 * tem_municipio + 1 * !is.na(variavel) + 5 * censo_2017
+    pontos = 4 * (!is.na(c_idade)) + 3 * (!is.na(c_atividade)) +
+      1 * (!is.na(c_grupo_atividade) & is.na(c_atividade)) +
+      2 * (!is.na(c_sexo)) + 2 * tem_municipio + 1 * (!is.na(variavel)) + 5 * censo_2017
   ) %>%
   arrange(desc(pontos))
 
 write_csv(meta, "config/candidatas.csv", na = "")
 message("\nMelhores candidatas:")
-print(meta %>% select(tabela, nome, c_idade, c_atividade, c_sexo, tem_municipio, pontos) %>% head(8), width = 200)
+for (i in seq_len(min(10, nrow(meta)))) with(meta[i, ], message(sprintf(
+  "  %s | pontos %s | idade c%s | atividade c%s | grupo c%s | sexo c%s | município %s | variável %s\n    %s",
+  tabela, pontos, c_idade, c_atividade, c_grupo_atividade, c_sexo, tem_municipio, variavel_nome, nome)))
 
 if (!file.exists("config/censo.csv")) {
   melhor <- meta %>% filter(censo_2017, !is.na(c_idade), !is.na(variavel)) %>% slice(1)
