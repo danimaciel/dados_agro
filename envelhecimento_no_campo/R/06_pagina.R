@@ -55,6 +55,9 @@ if (file.exists("dados/indicadores/estimativa_produtos.csv.gz")) {
                          col_types = cols(.default = "c", razao_65_por_menos25 = "d", pct_65mais = "d",
                                           N_oficial = "d", razao_todos_produtores = "d", cobertura = "d")) %>%
     mutate(s = sx(sexo)) %>%
+    mutate(produto = if_else(str_detect(produto, regex("^outros", TRUE)),
+                             paste0(produto, if_else(tabela == "6955", " (lavoura permanente)", " (lavoura temporária)")),
+                             produto)) %>%
     select(nv = nivel, tc = terr_cod, tn = terr_nome, pc = produto_cod, p = produto, s,
            r = razao_65_por_menos25, pct = pct_65mais, N = N_oficial, rt = razao_todos_produtores, cob = cobertura) %>%
     mutate(across(c(r, pct, rt), r1), cob = round(cob, 3), p = str_remove(p, "\\s*\\*$")) %>%
