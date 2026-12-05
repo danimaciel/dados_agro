@@ -67,15 +67,17 @@ sidra_parse <- function(txt) {
       k %in% c("D1C", "D1N") ~ "terr",
       str_detect(rot, regex("^Vari", TRUE)) ~ "var",
       str_detect(rot, regex("^Ano", TRUE)) ~ "ano",
-      str_detect(rot, regex("idade", TRUE)) ~ "idade",
+      str_detect(rot, regex("\\bidade\\b", TRUE)) ~ "idade",
       str_detect(rot, regex("sexo", TRUE)) ~ "sexo",
       str_detect(rot, regex("atividade", TRUE)) ~ "atividade",
-      str_detect(rot, regex("produto", TRUE)) ~ "produto",
+      str_detect(rot, regex("^produto", TRUE)) ~ "produto",
       TRUE ~ NA_character_
     )
     if (k == "V") novo[names(df) == k] <- "valor_bruto"
     else if (k == "MN") novo[names(df) == k] <- "unidade"
-    else if (!is.na(base) && str_detect(k, "^D\\d[CN]$")) novo[names(df) == k] <- paste0(base, sufixo)
+    else if (!is.na(base) && str_detect(k, "^D\\d[CN]$") && !paste0(base, sufixo) %in% novo) {
+      novo[names(df) == k] <- paste0(base, sufixo)
+    }
   }
   names(df) <- novo
   manter <- intersect(
@@ -113,10 +115,18 @@ sidra_valores <- function(tabela, territorio, variaveis, periodo, classes = char
 
 # Lista as categorias de uma classificação com uma consulta pequena (Brasil, 1 período).
 sidra_categorias <- function(tabela, classe, variavel = "allxp", periodo = "last 1") {
-  df <- sidra_valores(tabela, "n1/all", variavel, periodo, paste0("c", classe, "/all"))
-  col_cod <- names(df)[str_detect(names(df), "_cod$") & !names(df) %in% c("terr_cod", "var_cod")][1]
-  col_nome <- sub("_cod$", "_nome", col_cod)
-  distinct(tibble(cod = df[[col_cod]], nome = df[[col_nome]]))
+  url <- gsub(" ", "%20", paste0("https://apisidra.ibge.gov.br/values/t/", tabela, "/n1/all/v/", variavel,
+                                 "/p/", periodo, "/c", classe, "/all?formato=json"))
+  lst <- fromJSON(ibge_get(url), simplifyVector = FALSE)
+  cab <- unlist(lst[[1]])
+  linhas <- lst[-1]
+  # a classificação pedida é a única dimensão com mais de uma categoria;
+  # as outras classificações vêm só no total
+  dims <- setdiff(grep("^D\\d+C$", names(cab), value = TRUE), "D1C")
+  n_cat <- map_int(dims, function(d) n_distinct(map_chr(linhas, ~ .x[[d]] %||% "")))
+  d <- dims[which.max(n_cat)]
+  dn <- sub("C$", "N", d)
+  distinct(tibble(cod = map_chr(linhas, ~ .x[[d]]), nome = map_chr(linhas, ~ .x[[dn]])))
 }
 
 ufs_codigos <- c(11:17, 21:29, 31:33, 35, 41:43, 50:53)
@@ -146,9 +156,11 @@ registrar_situacao <- function(fonte, arquivo, situacao, linhas = NA) {
     fonte = fonte, arquivo = arquivo, situacao = situacao, linhas = linhas,
     data_hora = format(Sys.time(), tz = "America/Sao_Paulo", "%Y-%m-%d %H:%M")
   )
-  ant <- if (file.exists(arq)) read_csv(arq, show_col_types = FALSE, col_types = cols(.default = "c")) else NULL
-  ant <- if (!is.null(ant)) filter(ant, fonte != !!fonte) else NULL
-  write_csv(bind_rows(mutate(ant, across(everything(), as.character)),
-                      mutate(nova, across(everything(), as.character))), arq)
+  nova <- mutate(nova, across(everything(), as.character))
+  if (file.exists(arq)) {
+    ant <- read_csv(arq, show_col_types = FALSE, col_types = cols(.default = "c"))
+    nova <- bind_rows(filter(ant, .data$fonte != !!fonte), nova)
+  }
+  write_csv(nova, arq)
   message(fonte, ": ", situacao)
 }

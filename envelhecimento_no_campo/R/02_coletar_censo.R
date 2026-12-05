@@ -49,6 +49,7 @@ municipios <- map_dfr(ufs_codigos, function(uf) {
 
 censo <- bind_rows(agregados, municipios) %>%
   mutate(tabela = tab) %>%
+  select(-any_of(c("var_nome", "unidade"))) %>%
   relocate(tabela, nivel)
 
 arq <- "dados/sidra/censo_idade.csv.gz"
