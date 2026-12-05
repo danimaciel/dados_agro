@@ -1,0 +1,63 @@
+# Envelhecimento no campo
+
+Quantos produtores mais velhos existem para cada produtor jovem, em cada atividade agrícola, em cada município do Brasil? E como isso muda entre mulheres e homens?
+
+Este projeto calcula, a partir do Censo Agropecuário 2017 do IBGE:
+
+- **Razão de envelhecimento**: para cada produtor com menos de 25 anos, quantos têm 65 anos ou mais.
+- **Percentual de 65 anos ou mais**: parcela dos estabelecimentos dirigidos por quem tem 65 anos ou mais.
+
+Os dois aparecem por atividade econômica do estabelecimento, por sexo do produtor (total, mulheres e homens) e por território (Brasil, Grandes Regiões, UFs e municípios). Junto, o perfil produtivo de cada município, pela Produção Agrícola Municipal (PAM), mostra as principais culturas e o envelhecimento em cada uma delas.
+
+Exemplo de leitura: *"Para cada produtora com menos de 25 anos, há 4,2 com 65 anos ou mais. Quem tem 65 anos ou mais dirige 31,5% dos estabelecimentos."* (número ilustrativo)
+
+## Como rodar
+
+No RStudio, abra `envelhecimento_no_campo.Rproj` e execute:
+
+```r
+source("rodar.R")
+```
+
+O script instala os pacotes que faltarem e roda as cinco etapas:
+
+| Etapa | Script | O que faz |
+|---|---|---|
+| 1 | `R/01_descobrir_tabelas.R` | Procura no IBGE as tabelas do Censo 2017 que cruzam idade do produtor com atividade e sexo, e escolhe a melhor (`config/censo.csv`). Só roda na primeira vez. |
+| 2 | `R/02_coletar_censo.R` | Coleta o número de estabelecimentos por idade, atividade e sexo, para Brasil, regiões, UFs e municípios. |
+| 3 | `R/03_coletar_pam.R` | Coleta a PAM (área colhida e valor da produção) de 2017 e do último ano. |
+| 4 | `R/04_indicadores.R` | Calcula os indicadores e o perfil produtivo municipal. |
+| 5 | `R/05_conferir.R` | Refaz as contas a partir dos dados brutos e para se algo não bater. |
+
+A coleta municipal faz algumas centenas de pedidos ao IBGE e pode levar de 30 minutos a uma hora.
+
+Também dá para rodar pelo GitHub: na aba **Actions**, escolha "Envelhecimento no campo - atualizar dados" e clique em **Run workflow**. A atualização automática roda a cada três meses.
+
+## Saídas
+
+- `dados/indicadores/envelhecimento.csv.gz`: um indicador por território, atividade e sexo, com as contagens, a frase pronta e, quando vazio, o motivo.
+- `dados/indicadores/perfil_municipal.csv.gz`: as três culturas de maior valor de produção em cada município (PAM do último ano) e o envelhecimento na atividade correspondente do Censo.
+- `dados/sidra/`: os dados brutos do IBGE, como vieram.
+- `dados/metadados/situacao_coleta.csv`: quando cada fonte foi atualizada e se houve problema.
+
+## Escolhas de método
+
+- **Quem é o "produtor"**: a pessoa que dirige o estabelecimento. O Censo registra um produtor por estabelecimento, então o indicador mede o envelhecimento de quem dirige, não de todas as pessoas que trabalham.
+- **Faixas de idade**: o Censo 2017 divulga a idade em classes (menos de 25, 25 a 34, 35 a 44, 45 a 54, 55 a 64, 65 a 74, 75 ou mais). Por isso o corte dos mais velhos é 65.
+- **Denominador pequeno**: a razão só aparece quando há pelo menos 30 produtores com menos de 25 anos; o percentual, quando há pelo menos 10 produtores com idade declarada. Os limites ficam no início de `R/04_indicadores.R`.
+- **Razão alternativa**: `razao_65_por_menos35` usa os menores de 35 como "jovens". Serve para conferência e para recortes pequenos.
+- **Sigilo**: valores omitidos pelo IBGE (X) nunca viram zero. O indicador fica vazio e o motivo é registrado.
+- **Regiões e UFs** vêm direto do IBGE, nunca da soma de municípios.
+- **"Não se aplica"** (estabelecimentos sem produtor com idade, como os de governos e instituições) fica fora do denominador.
+
+## Limites
+
+- **Atividade principal, não produto.** O Censo cruza a idade do produtor com a atividade principal do estabelecimento. Um estabelecimento que tem café como atividade secundária não entra em "café". O recorte por produto da PAM não tem idade do produtor; a ligação entre os dois é feita por `config/ponte_pam_censo.csv`, que deve ser revisada (veja a coluna `confianca`).
+- **Anos diferentes.** O Censo é de 2017; a PAM do perfil municipal é do último ano disponível. A PAM de 2017 também é coletada, para quem quiser comparar na mesma base.
+- **Direção pelo casal.** Quando o casal dirige junto, o Censo costuma registrar o homem. A participação das mulheres na direção fica subestimada.
+- O Censo Agropecuário 2027 deve trazer dados novos e um tema de sucessão rural; o projeto foi montado para receber a nova tabela trocando só `config/censo.csv`.
+
+## Fontes
+
+- IBGE, Censo Agropecuário 2017, via API SIDRA (tabela registrada em `config/censo.csv`).
+- IBGE, Produção Agrícola Municipal, tabela 5457.
