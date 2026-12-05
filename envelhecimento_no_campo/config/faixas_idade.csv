@@ -1,0 +1,10 @@
+idade_cod,idade_nome,faixa
+45951,Total,total
+118190,Menor de 25 anos,<25
+118191,De 25 a menos de 35 anos,25-34
+118192,De 35 a menos de 45 anos,35-44
+118193,De 45 a menos de 55 anos,45-54
+118194,De 55 a menos de 65 anos,55-64
+46437,De 65 a menos de 75 anos,65-74
+46501,De 75 anos e mais,75+
+47177,Não se aplica,nsa

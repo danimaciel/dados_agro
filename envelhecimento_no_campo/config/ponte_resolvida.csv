@@ -1,0 +1,86 @@
+produto_cod,produto_nome,atividade_cod,atividade_nome,confianca
+40129,Abacate,111521,Produção de lavouras permanentes,alta
+40092,Abacaxi*,111519,Produção de lavouras temporárias,media
+83388,Abóbora,111519,Produção de lavouras temporárias,media
+45982,Açaí,111521,Produção de lavouras permanentes,alta
+83399,Acerola,111519,Produção de lavouras temporárias,media
+40329,Alfafa fenada,111519,Produção de lavouras temporárias,media
+83389,Alface,111519,Produção de lavouras temporárias,media
+40130,Algodão arbóreo (em caroço),111519,Produção de lavouras temporárias,media
+40099,Algodão herbáceo (em caroço),111519,Produção de lavouras temporárias,media
+40100,Alho,111519,Produção de lavouras temporárias,baixa
+40101,Amendoim (em casca),111519,Produção de lavouras temporárias,media
+40102,Arroz (em casca),111519,Produção de lavouras temporárias,media
+40103,Aveia (em grão),111519,Produção de lavouras temporárias,media
+40131,Azeitona,111521,Produção de lavouras permanentes,alta
+40136,Banana (cacho),111521,Produção de lavouras permanentes,alta
+40104,Batata-doce,111519,Produção de lavouras temporárias,media
+40105,Batata-inglesa,111519,Produção de lavouras temporárias,baixa
+40137,Borracha (látex coagulado),111521,Produção de lavouras permanentes,alta
+40468,Borracha (látex líquido),111521,Produção de lavouras permanentes,alta
+40138,Cacau (em amêndoa),111521,Produção de lavouras permanentes,alta
+40139,Café (em grão) Total,111521,Produção de lavouras permanentes,alta
+40140,Café (em grão) Arábica,111521,Produção de lavouras permanentes,alta
+40141,Café (em grão) Canephora,111521,Produção de lavouras permanentes,alta
+40330,Caju,111519,Produção de lavouras temporárias,media
+40106,Cana-de-açúcar,111519,Produção de lavouras temporárias,media
+40331,Cana para forragem,111519,Produção de lavouras temporárias,media
+83390,Canola,111519,Produção de lavouras temporárias,media
+40142,Caqui,111521,Produção de lavouras permanentes,alta
+40143,Castanha de caju,111521,Produção de lavouras permanentes,alta
+40107,Cebola,111519,Produção de lavouras temporárias,baixa
+83391,Cenoura,111519,Produção de lavouras temporárias,media
+40108,Centeio (em grão),111519,Produção de lavouras temporárias,media
+40109,Cevada (em grão),111519,Produção de lavouras temporárias,media
+40144,Chá-da-índia (folha verde),111521,Produção de lavouras permanentes,alta
+83392,Chuchu,111519,Produção de lavouras temporárias,media
+40145,Coco-da-baía*,111521,Produção de lavouras permanentes,alta
+83400,Cupuaçu,111519,Produção de lavouras temporárias,media
+40146,Dendê (cacho de coco),111521,Produção de lavouras permanentes,alta
+40147,Erva-mate (folha verde),111521,Produção de lavouras permanentes,alta
+40110,Ervilha (em grão),111519,Produção de lavouras temporárias,media
+40111,Fava (em grão),111519,Produção de lavouras temporárias,media
+40112,Feijão (em grão),111519,Produção de lavouras temporárias,media
+40148,Figo,111521,Produção de lavouras permanentes,alta
+40113,Fumo (em folha),111519,Produção de lavouras temporárias,media
+83395,Gergelim,111519,Produção de lavouras temporárias,media
+40114,Girassol (em grão),111519,Produção de lavouras temporárias,media
+40149,Goiaba,111521,Produção de lavouras permanentes,alta
+83401,Graviola,111519,Produção de lavouras temporárias,media
+40150,Guaraná (semente),111521,Produção de lavouras permanentes,alta
+83393,Inhame,111519,Produção de lavouras temporárias,media
+40115,Juta (fibra),111519,Produção de lavouras temporárias,media
+40151,Laranja,111521,Produção de lavouras permanentes,alta
+40152,Limão,111521,Produção de lavouras permanentes,alta
+40116,Linho (semente),111519,Produção de lavouras temporárias,media
+40260,Maçã,111521,Produção de lavouras permanentes,alta
+40117,Malva (fibra),111519,Produção de lavouras temporárias,media
+40261,Mamão,111521,Produção de lavouras permanentes,alta
+40118,Mamona (baga),111519,Produção de lavouras temporárias,media
+40119,Mandioca,111519,Produção de lavouras temporárias,media
+40262,Manga,111521,Produção de lavouras permanentes,alta
+40263,Maracujá,111521,Produção de lavouras permanentes,alta
+40264,Marmelo,111521,Produção de lavouras permanentes,alta
+40120,Melancia,111519,Produção de lavouras temporárias,media
+40121,Melão,111519,Produção de lavouras temporárias,media
+40122,Milho (em grão),111519,Produção de lavouras temporárias,media
+83394,Milho verde,111519,Produção de lavouras temporárias,media
+83396,Morango,111519,Produção de lavouras temporárias,media
+40265,Noz (fruto seco),111521,Produção de lavouras permanentes,alta
+40266,Palmito,111521,Produção de lavouras permanentes,alta
+40267,Pera,111521,Produção de lavouras permanentes,alta
+40268,Pêssego,111521,Produção de lavouras permanentes,alta
+40269,Pimenta-do-reino,111521,Produção de lavouras permanentes,alta
+83397,Pimentão,111519,Produção de lavouras temporárias,media
+40123,Rami (fibra),111519,Produção de lavouras temporárias,media
+83398,Repolho,111519,Produção de lavouras temporárias,media
+40270,Sisal ou agave (fibra),111521,Produção de lavouras permanentes,alta
+40124,Soja (em grão),111519,Produção de lavouras temporárias,media
+40125,Sorgo (em grão),111519,Produção de lavouras temporárias,media
+40271,Tangerina,111521,Produção de lavouras permanentes,alta
+40126,Tomate,111519,Produção de lavouras temporárias,baixa
+40127,Trigo (em grão),111519,Produção de lavouras temporárias,media
+40128,Triticale (em grão),111519,Produção de lavouras temporárias,media
+40272,Tungue (fruto seco),111519,Produção de lavouras temporárias,media
+40273,Urucum (semente),111521,Produção de lavouras permanentes,alta
+40274,Uva,111521,Produção de lavouras permanentes,alta
