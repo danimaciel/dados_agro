@@ -1,5 +1,7 @@
 # dados_agro
 
+Página: https://danimaciel.github.io/dados_agro/
+
 Projetos de dados abertos sobre a agropecuária brasileira, feitos com fontes públicas (IBGE e outras). Cada projeto fica na sua pasta, com scripts, configuração, dados e documentação próprios, e atualiza sozinho pelo GitHub Actions.
 
 ## Projetos
