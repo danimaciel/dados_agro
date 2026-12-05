@@ -11,6 +11,8 @@ Os dois aparecem por grupo de atividade econômica do estabelecimento, por sexo 
 
 Exemplo de leitura: *"Para cada produtora com menos de 25 anos, há 4,2 com 65 anos ou mais. Quem tem 65 anos ou mais dirige 31,5% dos estabelecimentos."* (número ilustrativo)
 
+Página: https://danimaciel.github.io/dados_agro/envelhecimento_no_campo/
+
 ## Como rodar
 
 No RStudio, abra `envelhecimento_no_campo.Rproj` e execute:
@@ -28,6 +30,7 @@ O script instala os pacotes que faltarem e roda as cinco etapas:
 | 3 | `R/03_coletar_pam.R` | Coleta a PAM (área colhida e valor da produção) de 2017 e do último ano. |
 | 4 | `R/04_indicadores.R` | Calcula os indicadores e o perfil produtivo municipal. |
 | 5 | `R/05_conferir.R` | Refaz as contas a partir dos dados brutos e para se algo não bater. |
+| 6 | `R/06_pagina.R` | Prepara os dados da página (`docs/envelhecimento_no_campo/dados.js`). |
 
 A coleta municipal faz algumas centenas de pedidos ao IBGE e pode levar de 30 minutos a uma hora.
 
