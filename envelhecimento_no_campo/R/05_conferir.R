@@ -8,7 +8,7 @@ censo <- read_csv("dados/sidra/censo_idade.csv.gz", show_col_types = FALSE,
 ind <- read_csv("dados/indicadores/envelhecimento.csv.gz", show_col_types = FALSE,
                 col_types = cols(.default = "c", n_idade_declarada = "d", n_menos25 = "d",
                                  n_menos35 = "d", n_65mais = "d", razao_65_por_menos25 = "d",
-                                 razao_65_por_menos35 = "d", pct_65mais = "d"))
+                                 razao_65_por_menos35 = "d", pct_65mais = "d", razao_destaque = "d"))
 faixas <- ler_config("config/faixas_idade.csv")
 erros <- character()
 checar <- function(ok, msg) if (!isTRUE(ok)) erros <<- c(erros, msg)
@@ -42,9 +42,27 @@ checar(all(ind$n_menos25 <= ind$n_menos35, na.rm = TRUE), "Menores de 25 maiores
 sig <- ind %>% filter((is.na(n_65mais) | is.na(n_menos25)) & !is.na(razao_65_por_menos25))
 checar(nrow(sig) == 0, "Indicador calculado com parcela em sigilo")
 
-# 5. Todo vazio tem motivo
-semmotivo <- ind %>% filter(is.na(razao_65_por_menos25), is.na(motivo_vazio) | motivo_vazio == "")
+# 5. Todo vazio tem motivo, e o corte de jovens é 25 nos agregados e 35 nos municípios
+checar(all(ind$jovem_destaque[ind$nivel == "municipio"] == "menos de 35") &&
+         all(ind$jovem_destaque[ind$nivel != "municipio"] == "menos de 25"), "Corte de jovens trocado")
+semmotivo <- ind %>% filter(is.na(razao_destaque), is.na(motivo_vazio) | motivo_vazio == "")
 checar(nrow(semmotivo) == 0, "Razão vazia sem motivo registrado")
+
+# 6. Municípios especializados: as contagens somadas batem com os municípios da lista
+if (file.exists("dados/indicadores/municipios_especializados.csv.gz")) {
+  esp <- read_csv("dados/indicadores/municipios_especializados.csv.gz", show_col_types = FALSE,
+                  col_types = cols(.default = "c", n_65mais = "d", n_municipios = "d"))
+  lista <- read_csv("dados/indicadores/municipios_especializados_lista.csv.gz", show_col_types = FALSE,
+                    col_types = cols(.default = "c"))
+  cult <- esp$terr_cod[1]
+  muns <- lista$terr_cod[lista$cultura == cult]
+  checar(length(muns) == esp$n_municipios[1], "Especializados: número de municípios não bate com a lista")
+  bruto <- censo %>% left_join(faixas, by = c("idade_cod", "idade_nome")) %>%
+    filter(nivel == "municipio", terr_cod %in% muns, atividade_cod == "113601",
+           str_detect(sexo_nome, regex("^total", TRUE)), faixa %in% c("65-74", "75+"))
+  alvo <- esp %>% filter(terr_cod == cult, recorte == "todas as atividades", str_detect(sexo, regex("^total", TRUE)))
+  checar(abs(sum(bruto$valor) - alvo$n_65mais) < 1, "Especializados: soma de 65+ não bate com o bruto")
+}
 
 if (length(erros)) {
   stop("A conferência falhou:\n- ", paste(erros, collapse = "\n- "))

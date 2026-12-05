@@ -4,10 +4,10 @@ Quantos produtores mais velhos existem para cada produtor jovem, em cada ativida
 
 Este projeto calcula, a partir do Censo Agropecuário 2017 do IBGE:
 
-- **Razão de envelhecimento**: para cada produtor com menos de 25 anos, quantos têm 65 anos ou mais.
+- **Razão de envelhecimento**: para cada produtor jovem, quantos têm 65 anos ou mais. "Jovem" é quem tem menos de 25 anos no Brasil, nas regiões, nas UFs e nos municípios especializados, e quem tem menos de 35 anos nos municípios (veja Escolhas de método).
 - **Percentual de 65 anos ou mais**: parcela dos estabelecimentos dirigidos por quem tem 65 anos ou mais.
 
-Os dois aparecem por grupo de atividade econômica do estabelecimento, por sexo do produtor (total, mulheres e homens) e por território (Brasil, Grandes Regiões, UFs e municípios). Junto, o perfil produtivo de cada município, pela Produção Agrícola Municipal (PAM), mostra as principais culturas e o envelhecimento em cada uma delas.
+Os dois aparecem por grupo de atividade econômica do estabelecimento, por sexo do produtor (total, mulheres e homens) e por território (Brasil, Grandes Regiões, UFs e municípios). Junto, o perfil produtivo de cada município, pela Produção Agrícola Municipal (PAM), mostra as principais culturas e o envelhecimento no grupo de atividade de cada uma. E, para chegar mais perto das culturas, o projeto calcula os indicadores para os **municípios especializados**: aqueles em que uma cultura responde por pelo menos metade do valor da produção agrícola.
 
 Exemplo de leitura: *"Para cada produtora com menos de 25 anos, há 4,2 com 65 anos ou mais. Quem tem 65 anos ou mais dirige 31,5% dos estabelecimentos."* (número ilustrativo)
 
@@ -36,7 +36,9 @@ Também dá para rodar pelo GitHub: na aba **Actions**, escolha "Envelhecimento 
 ## Saídas
 
 - `dados/indicadores/envelhecimento.csv.gz`: um indicador por território, atividade e sexo, com as contagens, a frase pronta e, quando vazio, o motivo.
-- `dados/indicadores/perfil_municipal.csv.gz`: as três culturas de maior valor de produção em cada município (PAM do último ano) e o envelhecimento na atividade correspondente do Censo.
+- `dados/indicadores/perfil_municipal.csv.gz`: as três culturas de maior valor de produção em cada município (PAM do último ano) e o envelhecimento no grupo de atividade correspondente do Censo.
+- `dados/indicadores/municipios_especializados.csv.gz`: indicadores do conjunto de municípios especializados em cada cultura, no grupo de atividade da cultura e em todas as atividades.
+- `dados/indicadores/municipios_especializados_lista.csv.gz`: quais municípios entram em cada cultura, com a participação dela no valor da produção.
 - `dados/sidra/`: os dados brutos do IBGE, como vieram.
 - `dados/metadados/situacao_coleta.csv`: quando cada fonte foi atualizada e se houve problema.
 
@@ -44,8 +46,9 @@ Também dá para rodar pelo GitHub: na aba **Actions**, escolha "Envelhecimento 
 
 - **Quem é o "produtor"**: a pessoa que dirige o estabelecimento. O Censo registra um produtor por estabelecimento, então o indicador mede o envelhecimento de quem dirige, não de todas as pessoas que trabalham.
 - **Faixas de idade**: o Censo 2017 divulga a idade em classes (menos de 25, 25 a 34, 35 a 44, 45 a 54, 55 a 64, 65 a 74, 75 ou mais). Por isso o corte dos mais velhos é 65.
-- **Denominador pequeno**: a razão só aparece quando há pelo menos 30 produtores com menos de 25 anos; o percentual, quando há pelo menos 10 produtores com idade declarada. Os limites ficam no início de `R/04_indicadores.R`.
-- **Razão alternativa**: `razao_65_por_menos35` usa os menores de 35 como "jovens". Serve para conferência e para recortes pequenos.
+- **Quem é "jovem"**: no município típico há só 6 produtores com menos de 25 anos, e a razão com esse corte só seria calculável em 942 dos 5.563 municípios. Por isso, nos municípios, a razão de destaque (`razao_destaque`) usa os menores de 35 (calculável em 3.462 municípios). Nos demais níveis, usa os menores de 25. As duas razões estão sempre no arquivo (`razao_65_por_menos25` e `razao_65_por_menos35`), e a coluna `jovem_destaque` diz qual corte foi usado.
+- **Denominador pequeno**: a razão só aparece quando há pelo menos 30 jovens no denominador; o percentual, quando há pelo menos 10 produtores com idade declarada. Os limites ficam no início de `R/04_indicadores.R`.
+- **Municípios especializados**: a cultura precisa responder por pelo menos 50% do valor da produção agrícola do município na PAM de 2017 (mesmo ano do Censo), e só entram culturas com pelo menos 10 municípios. Café Arábica e Canephora são contados dentro do café total. O resultado descreve o conjunto dos municípios onde a cultura domina, não os produtores daquela cultura.
 - **Sigilo**: valores omitidos pelo IBGE (X) nunca viram zero. O indicador fica vazio e o motivo é registrado.
 - **Regiões e UFs** vêm direto do IBGE, nunca da soma de municípios.
 - **"Não se aplica"** (estabelecimentos sem produtor com idade, como os de governos e instituições) fica fora do denominador.

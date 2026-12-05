@@ -1,4 +1,4 @@
 produto_regex,atividade_regex,confianca,observacao
-^(Café|Cacau|Laranja|Uva|Abacate|Banana|Caqui|Figo|Goiaba|Limão|Maçã|Mamão|Manga|Maracujá|Marmelo|Noz|Pera|Pêssego|Tangerina|Açaí|Coco-da-baía|Castanha de caju|Borracha|Chá-da-índia|Dendê|Erva-mate|Pimenta-do-reino|Urucum|Palmito|Guaraná|Sisal|Azeitona),permanente,alta,lavoura permanente
-^(Tomate|Alho|Cebola|Batata-inglesa),tempor,baixa,no Censo podem estar em horticultura; revisar
+^(Café|Cacau|Laranja|Uva|Abacate|Acerola|Banana|Caju|Caqui|Castanha de caju|Cupuaçu|Figo|Goiaba|Graviola|Limão|Maçã|Mamão|Manga|Maracujá|Marmelo|Noz|Pera|Pêssego|Tangerina|Açaí|Coco-da-baía|Borracha|Chá-da-índia|Dendê|Erva-mate|Pimenta-do-reino|Urucum|Palmito|Guaraná|Sisal|Azeitona|Tungue),permanente,alta,lavoura permanente
+^(Alface|Abóbora|Cenoura|Chuchu|Pimentão|Repolho|Morango|Tomate|Alho|Cebola|Inhame),horticultura,media,hortaliças; parte pode estar em lavoura temporária no Censo
 .,tempor,media,demais produtos da PAM tratados como lavoura temporária

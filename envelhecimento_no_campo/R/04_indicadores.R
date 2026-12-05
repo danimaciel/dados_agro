@@ -48,7 +48,7 @@ if (!"atividade_nome" %in% names(censo)) { censo$atividade_cod <- "total"; censo
 # soma que respeita o sigilo: se alguma parcela está em sigilo ou vazia, a soma fica vazia
 soma_seg <- function(v, s) if (any(s | is.na(v))) NA_real_ else sum(v)
 
-ind <- censo %>%
+contagens <- censo %>%
   left_join(faixas, by = c("idade_cod", "idade_nome")) %>%
   filter(!faixa %in% c("total", "nsa")) %>%
   group_by(nivel, terr_cod, terr_nome, atividade_cod, atividade_nome, sexo = sexo_nome) %>%
@@ -59,32 +59,47 @@ ind <- censo %>%
     n_65mais  = soma_seg(valor[faixa %in% c("65-74", "75+")], sigilo[faixa %in% c("65-74", "75+")]),
     tem_sigilo = any(sigilo),
     .groups = "drop"
-  ) %>%
-  mutate(
-    razao_65_por_menos25 = if_else(n_menos25 >= MIN_JOVENS, n_65mais / n_menos25, NA_real_),
-    razao_65_por_menos35 = if_else(n_menos35 >= MIN_JOVENS, n_65mais / n_menos35, NA_real_),
-    pct_65mais = if_else(n_idade_declarada >= MIN_TOTAL, 100 * n_65mais / n_idade_declarada, NA_real_),
-    motivo_vazio = case_when(
-      is.na(n_65mais) | is.na(n_menos25) ~ "sigilo do IBGE em alguma faixa",
-      n_idade_declarada == 0 ~ "sem produtores nesta atividade",
-      n_menos25 < MIN_JOVENS ~ paste0("menos de ", MIN_JOVENS, " produtores com menos de 25 anos"),
-      TRUE ~ ""
-    ),
-    uf_cod = if_else(nivel == "municipio", substr(terr_cod, 1, 2), NA_character_),
-    sujeito = if_else(str_detect(sexo, regex("mulher", TRUE)), "produtora", "produtor"),
-    frase = case_when(
-      !is.na(razao_65_por_menos25) & !is.na(pct_65mais) ~ sprintf(
-        "Para cada %s com menos de 25 anos, há %s com 65 anos ou mais. Quem tem 65 anos ou mais dirige %s%% dos estabelecimentos.",
-        sujeito, format(round(razao_65_por_menos25, 1), decimal.mark = ","),
-        format(round(pct_65mais, 1), decimal.mark = ",")),
-      !is.na(pct_65mais) ~ sprintf(
-        "Quem tem 65 anos ou mais dirige %s%% dos estabelecimentos.",
-        format(round(pct_65mais, 1), decimal.mark = ",")),
-      TRUE ~ ""
-    )
-  ) %>%
-  select(-sujeito) %>%
-  relocate(uf_cod, .after = terr_nome)
+  )
+
+num <- function(x, d = 1) format(round(x, d), decimal.mark = ",", nsmall = d, trim = TRUE)
+
+# Calcula os indicadores. "jovem" é o corte usado na razão de destaque:
+# menos de 25 para Brasil, regiões, UFs e recortes agregados; menos de 35 nos
+# municípios, onde os menores de 25 costumam ser poucos demais.
+indicadores <- function(cont, jovem) {
+  cont %>%
+    mutate(
+      razao_65_por_menos25 = if_else(n_menos25 >= MIN_JOVENS, n_65mais / n_menos25, NA_real_),
+      razao_65_por_menos35 = if_else(n_menos35 >= MIN_JOVENS, n_65mais / n_menos35, NA_real_),
+      pct_65mais = if_else(n_idade_declarada >= MIN_TOTAL, 100 * n_65mais / n_idade_declarada, NA_real_),
+      jovem_destaque = jovem,
+      n_jovens_destaque = if (jovem == "menos de 35") n_menos35 else n_menos25,
+      razao_destaque = if (jovem == "menos de 35") razao_65_por_menos35 else razao_65_por_menos25,
+      motivo_vazio = case_when(
+        is.na(n_65mais) | is.na(n_jovens_destaque) ~ "sigilo do IBGE em alguma faixa",
+        n_idade_declarada == 0 ~ "sem produtores nesta atividade",
+        n_jovens_destaque < MIN_JOVENS ~ paste0("menos de ", MIN_JOVENS, " produtores com ", jovem, " anos"),
+        TRUE ~ ""
+      ),
+      sujeito = if_else(str_detect(sexo, regex("mulher", TRUE)), "produtora", "produtor"),
+      frase = case_when(
+        !is.na(razao_destaque) & !is.na(pct_65mais) ~ sprintf(
+          "Para cada %s com %s anos, há %s com 65 anos ou mais. Quem tem 65 anos ou mais dirige %s%% dos estabelecimentos.",
+          sujeito, jovem, num(razao_destaque), num(pct_65mais)),
+        !is.na(pct_65mais) ~ sprintf("Quem tem 65 anos ou mais dirige %s%% dos estabelecimentos.", num(pct_65mais)),
+        TRUE ~ ""
+      )
+    ) %>%
+    select(-sujeito)
+}
+
+ind <- contagens %>%
+  mutate(jovem = if_else(nivel == "municipio", "menos de 35", "menos de 25")) %>%
+  group_split(jovem) %>%
+  map_dfr(~ indicadores(select(.x, -jovem), unique(.x$jovem))) %>%
+  mutate(uf_cod = if_else(nivel == "municipio", substr(terr_cod, 1, 2), NA_character_)) %>%
+  relocate(uf_cod, .after = terr_nome) %>%
+  arrange(factor(nivel, c("brasil", "regiao", "uf", "municipio")), terr_cod, atividade_cod, sexo)
 
 write_csv(ind, "dados/indicadores/envelhecimento.csv.gz", na = "")
 message("Indicadores: ", nrow(ind), " linhas")
@@ -109,26 +124,67 @@ if (file.exists("dados/sidra/pam.csv.gz")) {
   ponte_res <- bind_cols(produtos, map_dfr(produtos$produto_nome, resolver))
   write_csv(ponte_res, "config/ponte_resolvida.csv", na = "")
 
-  # valor da produção no último ano, por município
-  valor <- pam %>%
-    filter(nivel == "municipio", ano == ano_pam, var_cod == "215",
-           !str_detect(produto_nome, regex("^total", TRUE)), !is.na(valor), valor > 0) %>%
-    group_by(terr_cod) %>%
+  # Valor da produção por município e ano. Café Arábica e Canephora já estão
+  # dentro de "Café (em grão) Total", então ficam fora para não contar duas vezes.
+  valor_mun <- pam %>%
+    filter(nivel == "municipio", var_cod == "215",
+           !str_detect(produto_nome, regex("^total$|Café \\(em grão\\) (Arábica|Canephora)", TRUE)),
+           !is.na(valor), valor > 0) %>%
+    group_by(terr_cod, ano) %>%
     mutate(part_valor = 100 * valor / sum(valor), posicao = rank(-valor, ties.method = "first")) %>%
     ungroup() %>%
-    filter(posicao <= 3) %>%
     left_join(select(ponte_res, produto_cod, atividade_cod), by = "produto_cod")
 
-  ind_mun <- ind %>% filter(nivel == "municipio", sexo == first(sexo[str_detect(sexo, regex("^total", TRUE))], default = "Total")) %>%
-    select(terr_cod, atividade_cod, pct_65mais, razao_65_por_menos25)
+  ind_mun <- ind %>% filter(nivel == "municipio", str_detect(sexo, regex("^total", TRUE))) %>%
+    select(terr_cod, atividade_cod, pct_65mais, razao_destaque)
 
-  perfil <- valor %>%
+  perfil <- valor_mun %>%
+    filter(ano == ano_pam, posicao <= 3) %>%
     left_join(ind_mun, by = c("terr_cod", "atividade_cod")) %>%
     transmute(terr_cod, terr_nome, uf_cod = substr(terr_cod, 1, 2), ano_pam = ano, posicao,
               produto = produto_nome, valor_mil_reais = valor, part_valor = round(part_valor, 1),
               atividade_censo = atividade_cod, pct_65mais_na_atividade = round(pct_65mais, 1),
-              razao_65_por_menos25_na_atividade = round(razao_65_por_menos25, 2))
+              razao_65_por_menos35_na_atividade = round(razao_destaque, 2)) %>%
+    arrange(terr_cod, posicao)
 
   write_csv(perfil, "dados/indicadores/perfil_municipal.csv.gz", na = "")
   message("Perfil municipal: ", n_distinct(perfil$terr_cod), " municípios, PAM ", ano_pam)
+
+  # ---- Municípios especializados ---------------------------------------------
+  # Município especializado numa cultura: ela responde por pelo menos LIMIAR_ESPEC%
+  # do valor da produção agrícola do município, na PAM de 2017 (mesmo ano do Censo).
+  # Para cada cultura com pelo menos MIN_MUN municípios especializados, somamos as
+  # contagens do Censo desses municípios, no grupo de atividade da cultura e no total.
+  # Não é "o produtor de café", e sim o conjunto dos municípios onde o café domina.
+  LIMIAR_ESPEC <- 50
+  MIN_MUN <- 10
+
+  espec <- valor_mun %>%
+    filter(ano == "2017", posicao == 1, part_valor >= LIMIAR_ESPEC) %>%
+    mutate(cultura = str_trim(str_remove(produto_nome, "\\s*\\(.*$|\\*$"))) %>%
+    select(terr_cod, terr_nome, cultura, produto_nome, part_valor, atividade_cod)
+  write_csv(mutate(espec, part_valor = round(part_valor, 1)),
+            "dados/indicadores/municipios_especializados_lista.csv.gz", na = "")
+
+  culturas <- espec %>% count(cultura, atividade_cod, name = "n_municipios") %>% filter(n_municipios >= MIN_MUN)
+
+  cont_mun <- contagens %>% filter(nivel == "municipio")
+  agreg <- culturas %>%
+    pmap_dfr(function(cultura, atividade_cod, n_municipios) {
+      muns <- espec$terr_cod[espec$cultura == cultura]
+      cont_mun %>%
+        filter(terr_cod %in% muns, .data$atividade_cod %in% c(!!atividade_cod, "113601")) %>%
+        group_by(atividade_cod, atividade_nome, sexo) %>%
+        summarise(across(c(n_idade_declarada, n_menos25, n_menos35, n_65mais), ~ if (any(is.na(.x))) NA_real_ else sum(.x)),
+                  tem_sigilo = any(tem_sigilo), .groups = "drop") %>%
+        mutate(nivel = "municipios especializados", terr_cod = cultura,
+               terr_nome = paste0("Municípios especializados em ", tolower(cultura)),
+               n_municipios = n_municipios,
+               recorte = if_else(atividade_cod == "113601", "todas as atividades", "grupo da cultura"))
+    })
+  esp_ind <- indicadores(agreg, "menos de 25") %>%
+    relocate(nivel, terr_cod, terr_nome, n_municipios, recorte) %>%
+    arrange(desc(n_municipios), terr_cod, recorte, sexo)
+  write_csv(esp_ind, "dados/indicadores/municipios_especializados.csv.gz", na = "")
+  message("Municípios especializados: ", nrow(culturas), " culturas com ", MIN_MUN, " municípios ou mais")
 }
