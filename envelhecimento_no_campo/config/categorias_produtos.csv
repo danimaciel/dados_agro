@@ -1,0 +1,125 @@
+tabela,grupo_censo,produto_cod,produto_censo,categoria,subcategoria,nome_curto,produto_pam,fronteira,observacao
+6957,Lavoura temporária,4888,Milho em grão,Cereais,,Milho (grão),Milho (em grão),,
+6957,Lavoura temporária,4851,Arroz em casca,Cereais,,Arroz,Arroz (em casca),,
+6957,Lavoura temporária,4901,Trigo em grão,Cereais,,Trigo,Trigo (em grão),,
+6957,Lavoura temporária,111673,Aveia branca em grão,Cereais,,Aveia,Aveia (em grão),,
+6957,Lavoura temporária,4897,Sorgo em grão,Cereais,,Sorgo (grão),Sorgo (em grão),,
+6957,Lavoura temporária,4862,Cevada em casca,Cereais,,Cevada,Cevada (em grão),,
+6957,Lavoura temporária,111682,Triticale em grão,Cereais,,Triticale,Triticale (em grão),,
+6957,Lavoura temporária,4861,Centeio em grão,Cereais,,Centeio,Centeio (em grão),,
+6957,Lavoura temporária,111681,Trigo preto em grão,Cereais,,Trigo-sarraceno,,sim,Pseudocereal (trigo-sarraceno); a FAO o inclui em cereais.
+6957,Lavoura temporária,111677,Feijão fradinho em grão,Leguminosas,,Feijão fradinho (caupi),Feijão (em grão),,"Na PAM, todos os feijões em grão formam um só produto."
+6957,Lavoura temporária,111676,Feijão de cor em grão,Leguminosas,,Feijão de cor,Feijão (em grão),,"Na PAM, todos os feijões em grão formam um só produto."
+6957,Lavoura temporária,111675,Feijão preto em grão,Leguminosas,,Feijão preto,Feijão (em grão),,"Na PAM, todos os feijões em grão formam um só produto."
+6957,Lavoura temporária,4869,Feijão verde,Leguminosas,,Feijão verde,,sim,Colhido verde; a FAO trata vagens verdes como hortaliça. Não tem equivalente na PAM.
+6957,Lavoura temporária,111685,Fava em grão,Leguminosas,,Fava,Fava (em grão),,
+6957,Lavoura temporária,4864,Ervilha em grão,Leguminosas,,Ervilha,Ervilha (em grão),,
+6957,Lavoura temporária,4896,Soja em grão,Oleaginosas,,Soja (grão),Soja (em grão),sim,A FAO classifica como oleaginosa; no Brasil é comum tratá-la junto com os grãos.
+6957,Lavoura temporária,96608,Amendoim em casca,Oleaginosas,,Amendoim,Amendoim (em casca),sim,Oleaginosa pela FAO; também é consumido como grão.
+6957,Lavoura temporária,4884,Mamona,Oleaginosas,,Mamona,Mamona (baga),,
+6957,Lavoura temporária,111679,Gergelim (semente),Oleaginosas,,Gergelim,Gergelim,,
+6955,Lavoura permanente,4947,Dendê (coco),Oleaginosas,,Dendê,Dendê (cacho de coco),,
+6957,Lavoura temporária,4872,Girassol (semente),Oleaginosas,,Girassol,Girassol (em grão),,
+6957,Lavoura temporária,111674,Colza (canola),Oleaginosas,,Canola,Canola,,
+6955,Lavoura permanente,4929,Azeitona (oliveira),Oleaginosas,,Azeitona,Azeitona,sim,A FAO inclui em oleaginosas; parte da produção vai para mesa (fruta).
+6957,Lavoura temporária,4885,"Mandioca (aipim, macaxeira)",Raízes e tubérculos,,Mandioca,Mandioca,,
+6957,Lavoura temporária,96609,Batata-inglesa,Raízes e tubérculos,,Batata-inglesa,Batata-inglesa,,
+6957,Lavoura temporária,111671,"Abóbora, moranga, jerimum",Hortaliças,,Abóbora,Abóbora,,
+6957,Lavoura temporária,4886,Melancia,Hortaliças,,Melancia,Melancia,sim,A FAO classifica como hortaliça; no consumo é tratada como fruta.
+6957,Lavoura temporária,4860,Cebola,Hortaliças,,Cebola,Cebola,,
+6957,Lavoura temporária,4847,Alho,Hortaliças,,Alho,Alho,,
+6957,Lavoura temporária,4887,Melão,Hortaliças,,Melão,Melão,sim,A FAO classifica como hortaliça; no consumo é tratado como fruta.
+6955,Lavoura permanente,4976,Palmito,Hortaliças,,Palmito,Palmito,sim,"Lavoura permanente no Censo; pelo uso, é hortaliça."
+6957,Lavoura temporária,111680,Tomate rasteiro (industrial),Hortaliças,,Tomate rasteiro (indústria),Tomate,sim,O Censo traz só o tomate rasteiro nesta tabela; a PAM soma todo o tomate.
+6955,Lavoura permanente,4996,Açaí (fruto),Frutas,Amazônicas,Açaí,Açaí,,
+6955,Lavoura permanente,4997,Cupuaçu,Frutas,Amazônicas,Cupuaçu,Cupuaçu,,
+6955,Lavoura permanente,111653,Pupunha (cacho frutos),Frutas,Amazônicas,Pupunha (fruto),,,
+6955,Lavoura permanente,111649,Camu-camu,Frutas,Amazônicas,Camu-camu,,,
+6955,Lavoura permanente,4961,Laranja,Frutas,Cítricas,Laranja,Laranja,,
+6955,Lavoura permanente,4963,Limão,Frutas,Cítricas,Limão,Limão,,
+6955,Lavoura permanente,4982,"Tangerina, bergamota, mexerica",Frutas,Cítricas,Tangerina,Tangerina,,
+6955,Lavoura permanente,4962,Lima,Frutas,Cítricas,Lima,,,Na PAM pode estar somada a limão.
+6955,Lavoura permanente,4955,Jabuticaba,Frutas,Nativas,Jabuticaba,,,
+6955,Lavoura permanente,111651,Pitanga,Frutas,Nativas,Pitanga,,,
+6955,Lavoura permanente,4978,Pêssego,Frutas,Temperadas,Pêssego,Pêssego,,
+6955,Lavoura permanente,4966,Maçã,Frutas,Temperadas,Maçã,Maçã,,
+6955,Lavoura permanente,4939,Caqui,Frutas,Temperadas,Caqui,Caqui,,
+6955,Lavoura permanente,4926,Ameixa,Frutas,Temperadas,Ameixa,,,
+6955,Lavoura permanente,4949,Figo,Frutas,Temperadas,Figo,Figo,,
+6955,Lavoura permanente,4928,Amora (fruto),Frutas,Temperadas,Amora (fruto),,,
+6955,Lavoura permanente,4977,Pera,Frutas,Temperadas,Pera,Pera,,
+6955,Lavoura permanente,4960,kiwi,Frutas,Temperadas,Kiwi,,,
+6955,Lavoura permanente,4971,Nectarina,Frutas,Temperadas,Nectarina,,,
+6955,Lavoura permanente,4972,Nêspera,Frutas,Temperadas,Nêspera,,,
+6955,Lavoura permanente,111652,Romã,Frutas,Temperadas,Romã,,,
+6955,Lavoura permanente,4930,Banana,Frutas,Tropicais,Banana,Banana (cacho),,
+6957,Lavoura temporária,4844,Abacaxi,Frutas,Tropicais,Abacaxi,Abacaxi*,,
+6955,Lavoura permanente,4945,Coco-da-baía,Frutas,Tropicais,Coco-da-baía,Coco-da-baía*,sim,A FAO inclui em oleaginosas; no Brasil o uso principal é água e polpa.
+6955,Lavoura permanente,4969,Maracujá,Frutas,Tropicais,Maracujá,Maracujá,,
+6955,Lavoura permanente,4937,Caju (fruto),Frutas,Tropicais,Caju (fruto),Caju,,
+6955,Lavoura permanente,4968,Manga,Frutas,Tropicais,Manga,Manga,,
+6955,Lavoura permanente,4952,Goiaba,Frutas,Tropicais,Goiaba,Goiaba,,
+6955,Lavoura permanente,4967,Mamão,Frutas,Tropicais,Mamão,Mamão,,
+6955,Lavoura permanente,4922,Acerola,Frutas,Tropicais,Acerola,Acerola,,
+6955,Lavoura permanente,4953,Graviola,Frutas,Tropicais,Graviola,Graviola,,
+6955,Lavoura permanente,4921,Abacate,Frutas,Tropicais,Abacate,Abacate,,
+6955,Lavoura permanente,4951,Fruta-de-conde,Frutas,Tropicais,Fruta-de-conde,,,
+6955,Lavoura permanente,4956,Jaca,Frutas,Tropicais,Jaca,,,
+6955,Lavoura permanente,111650,Lichia,Frutas,Tropicais,Lichia,,,
+6955,Lavoura permanente,40627,Pitaia,Frutas,Tropicais,Pitaia,,,
+6955,Lavoura permanente,40626,Atemoia,Frutas,Tropicais,Atemoia,,,
+6955,Lavoura permanente,4940,Carambola,Frutas,Tropicais,Carambola,,,
+6955,Lavoura permanente,4957,Jambo,Frutas,Tropicais,Jambo,,,
+6955,Lavoura permanente,4986,Uva (vinho ou suco),Frutas,Uva,Uva para vinho ou suco,Uva,sim,"Fruta, mas destinada à agroindústria; pode ir para matérias-primas industriais."
+6955,Lavoura permanente,4985,Uva (mesa),Frutas,Uva,Uva de mesa,Uva,,
+6955,Lavoura permanente,4936,Caju (castanha),Castanhas e nozes,,Castanha de caju,Castanha de caju,,
+6955,Lavoura permanente,4973,"Noz (europeia, pecã)",Castanhas e nozes,,Noz,Noz (fruto seco),,
+6955,Lavoura permanente,4933,Cacau (amêndoa),"Café, cacau e chás",,Cacau,Cacau (em amêndoa),,
+6955,Lavoura permanente,4948,Erva-mate,"Café, cacau e chás",,Erva-mate,Erva-mate (folha verde),,
+6955,Lavoura permanente,4954,Guaraná,"Café, cacau e chás",,Guaraná,Guaraná (semente),,
+6955,Lavoura permanente,4943,Chá-da-Índia,"Café, cacau e chás",,Chá-da-índia,Chá-da-índia (folha verde),,
+6955,Lavoura permanente,111647,Café arábica em grão (verde),"Café, cacau e chás",Café,Café arábica,Café (em grão) Arábica,,
+6955,Lavoura permanente,111648,"Café canephora (robusta, conilon) em grão (verde)","Café, cacau e chás",Café,Café canephora,Café (em grão) Canephora,,
+6955,Lavoura permanente,4979,Pimenta-do-reino,Especiarias e condimentos,,Pimenta-do-reino,Pimenta-do-reino,,
+6955,Lavoura permanente,4984,Urucum (semente),Especiarias e condimentos,,Urucum,Urucum (semente),sim,Corante natural; pode formar categoria própria de corantes.
+6955,Lavoura permanente,4946,Cravo-da-Índia,Especiarias e condimentos,,Cravo-da-índia,,,
+6955,Lavoura permanente,4964,Louro (folha),Especiarias e condimentos,,Louro,,,
+6955,Lavoura permanente,111644,"Agave, sisal (fibra)",Fibras,,Sisal (fibra),Sisal ou agave (fibra),,
+6957,Lavoura temporária,111672,Algodão herbáceo,Fibras,,Algodão herbáceo,Algodão herbáceo (em caroço),sim,"Fibra e semente oleaginosa; a FAO separa as duas, o Censo não."
+6955,Lavoura permanente,111645,"Agave, sisal (folha)",Fibras,,Sisal (folha),,,Folha vendida antes do desfibramento.
+6957,Lavoura temporária,4898,Sorgo vassoura,Fibras,,Sorgo vassoura,,sim,Usado para vassouras; não é grão nem forragem.
+6957,Lavoura temporária,4882,Malva (fibra),Fibras,,Malva,Malva (fibra),,
+6957,Lavoura temporária,4879,Linho (fibra),Fibras,,Linho,,sim,"A PAM tem linho (semente), não linho (fibra)."
+6955,Lavoura permanente,111646,Algodão arbóreo,Fibras,,Algodão arbóreo,Algodão arbóreo (em caroço),,
+6957,Lavoura temporária,4895,Rami (fibra),Fibras,,Rami,Rami (fibra),,
+6957,Lavoura temporária,4876,Juta (fibra),Fibras,,Juta,Juta (fibra),,
+6957,Lavoura temporária,4857,Cana-de-açúcar,Matérias-primas industriais,,Cana-de-açúcar,Cana-de-açúcar,sim,A FAO tem categoria própria (sacarinas).
+6957,Lavoura temporária,111678,Fumo em folha seca,Matérias-primas industriais,,Fumo,Fumo (em folha),,
+6955,Lavoura permanente,4932,Borracha (látex coagulado),Matérias-primas industriais,,Borracha (látex coagulado),Borracha (látex coagulado),,
+6955,Lavoura permanente,4927,Amora (folha),Matérias-primas industriais,,Amora (folha),,sim,Folha de amoreira para criação do bicho-da-seda.
+6955,Lavoura permanente,4931,Borracha (látex líquido),Matérias-primas industriais,,Borracha (látex líquido),Borracha (látex líquido),,
+6957,Lavoura temporária,4907,Milho forrageiro,Forrageiras,,Milho forrageiro,,,
+6957,Lavoura temporária,4909,Palma forrageira,Forrageiras,,Palma forrageira,,,
+6957,Lavoura temporária,4906,Cana forrageira,Forrageiras,,Cana forrageira,Cana para forragem,,
+6957,Lavoura temporária,111683,Forrageiras para corte,Forrageiras,,Forrageiras para corte,,,
+6957,Lavoura temporária,4910,Sorgo forrageiro,Forrageiras,,Sorgo forrageiro,,,
+6957,Lavoura temporária,111687,Sementes de feijão (produzidas para plantio),Sementes e mudas,,Sementes de feijão,,,
+6957,Lavoura temporária,111688,Sementes de milho (produzidas para plantio),Sementes e mudas,,Sementes de milho,,,
+6957,Lavoura temporária,111691,Sementes de forrageiras (produzidas para plantio),Sementes e mudas,,Sementes de forrageiras,,,
+6957,Lavoura temporária,111694,Sementes e outras formas de propagação de outros produtos (produzidas para plantio),Sementes e mudas,,Sementes e outras formas de propagação de outros produtos,,,
+6957,Lavoura temporária,111689,Sementes de soja (produzidas para plantio),Sementes e mudas,,Sementes de soja,,,
+6957,Lavoura temporária,111686,Sementes de arroz (produzidas para plantio),Sementes e mudas,,Sementes de arroz,,,
+6957,Lavoura temporária,111690,Sementes de trigo (produzidas para plantio),Sementes e mudas,,Sementes de trigo,,,
+6957,Lavoura temporária,111693,Toletes de cana-de-açúcar (produzidas para plantio),Sementes e mudas,,Toletes de cana-de-açúcar,,,
+6957,Lavoura temporária,111692,Sementes de batata-inglesa (produzidas para plantio),Sementes e mudas,,Sementes de batata-inglesa,,,
+6957,Lavoura temporária,111684,Sementes de algodão (produzidas para plantio),Sementes e mudas,,Sementes de algodão,,,
+6955,Lavoura permanente,4987,Mudas de café,Sementes e mudas,,Mudas de café,,,Sem dado na variável usada (estabelecimentos com 50 pés e mais); fica fora da estimativa.
+6955,Lavoura permanente,4988,Mudas de cacau,Sementes e mudas,,Mudas de cacau,,,Sem dado na variável usada (estabelecimentos com 50 pés e mais); fica fora da estimativa.
+6955,Lavoura permanente,4989,Mudas de caju,Sementes e mudas,,Mudas de caju,,,Sem dado na variável usada (estabelecimentos com 50 pés e mais); fica fora da estimativa.
+6955,Lavoura permanente,111654,Mudas de coco-da-baía,Sementes e mudas,,Mudas de coco-da-baía,,,Sem dado na variável usada (estabelecimentos com 50 pés e mais); fica fora da estimativa.
+6955,Lavoura permanente,111655,"Mudas de frutas cítricas (laranja, limão, tangerina, etc.)",Sementes e mudas,,"Mudas de frutas cítricas (laranja, limão, tangerina, etc.)",,,Sem dado na variável usada (estabelecimentos com 50 pés e mais); fica fora da estimativa.
+6955,Lavoura permanente,111656,Mudas de mamão,Sementes e mudas,,Mudas de mamão,,,Sem dado na variável usada (estabelecimentos com 50 pés e mais); fica fora da estimativa.
+6955,Lavoura permanente,4994,Mudas de uva,Sementes e mudas,,Mudas de uva,,,Sem dado na variável usada (estabelecimentos com 50 pés e mais); fica fora da estimativa.
+6955,Lavoura permanente,111657,Mudas de outros produtos da lavoura permanente,Sementes e mudas,,Mudas de outros produtos da lavoura permanente,,,Sem dado na variável usada (estabelecimentos com 50 pés e mais); fica fora da estimativa.
+6957,Lavoura temporária,4893,Outros produtos,Outros,,Outros produtos (lavoura temporária),,,Item agregado do Censo; não identifica o produto.
+6955,Lavoura permanente,4975,Outros produtos,Outros,,Outros produtos (lavoura permanente),,,Item agregado do Censo; não identifica o produto.

@@ -55,10 +55,11 @@ if (file.exists("dados/indicadores/estimativa_produtos.csv.gz")) {
                          col_types = cols(.default = "c", razao_65_por_menos25 = "d", pct_65mais = "d",
                                           N_oficial = "d", razao_todos_produtores = "d", cobertura = "d")) %>%
     mutate(s = sx(sexo)) %>%
-    mutate(produto = if_else(str_detect(produto, regex("^outros", TRUE)),
-                             paste0(produto, if_else(tabela == "6955", " (lavoura permanente)", " (lavoura temporária)")),
-                             produto)) %>%
-    select(nv = nivel, tc = terr_cod, tn = terr_nome, pc = produto_cod, p = produto, s,
+    left_join(ler_config("config/categorias_produtos.csv") %>%
+                select(tabela, produto_cod, categoria, subcategoria, nome_curto),
+              by = c("tabela", "produto_cod")) %>%
+    mutate(produto = coalesce(nome_curto, produto), categoria = coalesce(categoria, "Outros")) %>%
+    select(nv = nivel, tc = terr_cod, tn = terr_nome, pc = produto_cod, p = produto, cat = categoria, sub = subcategoria, s,
            r = razao_65_por_menos25, pct = pct_65mais, N = N_oficial, rt = razao_todos_produtores, cob = cobertura) %>%
     mutate(across(c(r, pct, rt), r1), cob = round(cob, 3), p = str_remove(p, "\\s*\\*$")) %>%
     pivot_wider(names_from = s, values_from = c(r, pct, rt), names_sep = "_") %>%
@@ -69,7 +70,9 @@ saida <- list(
   meta = list(tabela_censo = cfg$tabela, ano_pam = max(perfil$ano_pam),
               gerado = format(Sys.Date(), "%d/%m/%Y")),
   brasil = brasil, grupos = grupos, regioes = regioes, ufs = ufs,
-  especializados = especializados, estimativa = estimativa, municipios = municipios, culturas = culturas_mun
+  especializados = especializados, estimativa = estimativa,
+  categorias = if (file.exists("config/categorias.csv")) ler_config("config/categorias.csv") else NULL,
+  municipios = municipios, culturas = culturas_mun
 )
 
 dir.create("../docs/envelhecimento_no_campo", recursive = TRUE, showWarnings = FALSE)

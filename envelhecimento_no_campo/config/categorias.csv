@@ -1,0 +1,15 @@
+categoria,definicao,grupo_cpc_2_1
+Cereais,Grãos de gramíneas e pseudocereais colhidos secos.,011 Cereais
+Leguminosas,"Feijões, fava e ervilha, secos ou verdes.",017 Leguminosas secas (feijão verde fica em 012 Hortaliças)
+Oleaginosas,Culturas cultivadas principalmente para óleo.,014 Oleaginosas
+Raízes e tubérculos,"Mandioca, batatas e afins.",015 Raízes e tubérculos
+Hortaliças,"Hortaliças de fruto, bulbo e folha.",012 Hortaliças
+Frutas,Frutas de lavoura permanente e temporária. Use a subcategoria para filtrar.,013 Frutas e castanhas
+Castanhas e nozes,Frutos secos de casca dura.,013 Frutas e castanhas
+"Café, cacau e chás","Café, cacau, chá-da-índia, erva-mate e guaraná.","016 Estimulantes, especiarias e aromáticas"
+Especiarias e condimentos,"Pimenta-do-reino, cravo, urucum e louro.","016 Estimulantes, especiarias e aromáticas"
+Fibras,Culturas cultivadas para fibra.,"019 Forrageiras, fibras, fumo, borracha e outros"
+Matérias-primas industriais,"Cana-de-açúcar, fumo, borracha e amora para sericultura.","018 Sacarinas (cana) e 019 (fumo, borracha, amora)"
+Forrageiras,Culturas cultivadas para alimentação animal.,"019 Forrageiras, fibras, fumo, borracha e outros"
+Sementes e mudas,Material de propagação produzido para plantio.,conforme a cultura de origem
+Outros,"Itens agregados ""Outros produtos"" do Censo.",não se aplica

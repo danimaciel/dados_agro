@@ -53,6 +53,7 @@
   #dica{position:fixed;pointer-events:none;background:var(--cafe);color:#fff;padding:8px 10px;border-radius:8px;font-size:.85rem;line-height:1.35;max-width:260px;opacity:0;transition:opacity .1s;z-index:20}
   /* município */
   .busca{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+  .busca select{max-width:100%}
   select,input{font:inherit;padding:9px 12px;border:1px solid var(--linha);border-radius:10px;background:#fff;color:var(--cafe)}
   input{min-width:240px;flex:1}
   .ficha{background:#fff;border:1px solid var(--linha);border-radius:16px;padding:22px}
@@ -110,8 +111,15 @@
   <div class="wrap">
     <h2>Por produto (estimativa)</h2>
     <p class="intro">O Censo não publica a idade do produtor por produto. Esta estimativa usa, em cada município, o número de estabelecimentos com o produto e a idade dos produtores do grupo de atividade dele (lavoura permanente ou temporária), e soma os municípios. Supõe que, dentro do município, quem tem o produto tem a mesma idade dos demais produtores do seu grupo.</p>
-    <div class="controles">
+    <div class="busca">
       <select id="sel-prod-terr" aria-label="Território"></select>
+      <select id="sel-cat" aria-label="Categoria"></select>
+      <select id="sel-sub" aria-label="Subcategoria" hidden></select>
+      <select id="sel-prod" aria-label="Produto"></select>
+    </div>
+    <div id="ficha-prod"></div>
+    <div class="controles" style="margin-top:22px">
+      <b id="tit-cat" style="margin-right:8px"></b>
       <div class="seg" data-alvo="prod"><button aria-pressed="true" data-v="T">Total</button><button aria-pressed="false" data-v="MH">Mulheres e homens</button></div>
       <div class="legenda" id="leg-prod"></div>
     </div>
@@ -238,37 +246,96 @@ document.getElementById("intro-uf").textContent =
 desenharGrupos(); desenharUFs();
 
 
-// estimativa por produto
+// estimativa por produto: território > categoria > (subcategoria) > produto
 const EST = D.estimativa || [];
 if (!EST.length) document.getElementById("sec-prod").style.display = "none";
+const CATS = (D.categorias || []).map(c => c.categoria);
+const DEF = Object.fromEntries((D.categorias || []).map(c => [c.categoria, c.definicao]));
 const MIN_N = { brasil: 2000, regiao: 500, uf: 200 };
-const selPT = document.getElementById("sel-prod-terr");
+const selPT = document.getElementById("sel-prod-terr"), selCat = document.getElementById("sel-cat"),
+      selSub = document.getElementById("sel-sub"), selProd = document.getElementById("sel-prod");
 const terrs = [...new Map(EST.map(e => [e.nv + e.tc, e])).values()]
   .sort((a, b) => ["brasil", "regiao", "uf"].indexOf(a.nv) - ["brasil", "regiao", "uf"].indexOf(b.nv) || a.tn.localeCompare(b.tn));
 selPT.innerHTML = terrs.map(t => `<option value="${t.nv}|${t.tc}">${t.nv === "regiao" ? "Região " : ""}${t.tn}</option>`).join("");
 estado.prod = "T";
+let prodSel = "111647"; // café arábica
+const noTerr = () => { const [nv, tc] = selPT.value.split("|"); return EST.filter(e => e.nv === nv && e.tc === tc); };
+const visivel = e => e.N >= MIN_N[e.nv] && e.pct_T != null;
+function montarCats() {
+  const ls = noTerr();
+  const tem = new Set(ls.filter(visivel).map(e => e.cat));
+  const atual = selCat.value || "Café, cacau e chás";
+  selCat.innerHTML = CATS.filter(c => tem.has(c)).map(c => `<option>${c}</option>`).join("");
+  selCat.value = tem.has(atual) ? atual : selCat.options[0]?.value;
+  montarSubs();
+}
+function montarSubs() {
+  const subs = [...new Set(noTerr().filter(e => e.cat === selCat.value && visivel(e) && e.sub).map(e => e.sub))].sort();
+  selSub.hidden = subs.length < 2;
+  const atual = selSub.value;
+  selSub.innerHTML = `<option value="">Todas as subcategorias</option>` + subs.map(x => `<option>${x}</option>`).join("");
+  if (subs.includes(atual)) selSub.value = atual;
+  montarProds();
+}
+function produtosDaCategoria() {
+  return noTerr().filter(e => e.cat === selCat.value && visivel(e) && (!selSub.value || e.sub === selSub.value))
+    .sort((a, b) => (b.r_T ?? -1) - (a.r_T ?? -1) || b.N - a.N);
+}
+function montarProds() {
+  const ps = produtosDaCategoria();
+  selProd.innerHTML = ps.slice().sort((a, b) => a.p.localeCompare(b.p)).map(e => `<option value="${e.pc}">${e.p}</option>`).join("");
+  if (!ps.some(e => e.pc === prodSel)) prodSel = ps[0]?.pc;
+  selProd.value = prodSel;
+  desenharProdutos();
+}
+function fichaProduto() {
+  const e = noTerr().find(x => x.pc === prodSel);
+  const el = document.getElementById("ficha-prod");
+  if (!e) { el.innerHTML = `<p class="nota">Nenhum produto com dados suficientes nesta categoria e território.</p>`; return; }
+  el.innerHTML = `<div class="ficha">
+    <h3>${e.p} <span style="font-size:1rem;color:var(--cafe-2)">· ${e.tn}</span></h3>
+    <p class="frase">${e.r_T != null ? `Para cada produtor com menos de 25 anos, há <b>${fmt(e.r_T)}</b> com 65 anos ou mais (estimativa).` : `Há poucos produtores jovens estimados para calcular a razão com segurança.`} Quem tem 65 anos ou mais dirige <b>${fmt(e.pct_T)}%</b> dos ${fmtInt(e.N)} estabelecimentos com o produto.</p>
+    <div class="mini">
+      <div><b>${fmt(e.r_M)}</b><span>razão entre as mulheres</span></div>
+      <div><b>${fmt(e.r_H)}</b><span>razão entre os homens</span></div>
+      <div><b>${fmt(e.rt_T)}</b><span>todos os produtores dos municípios com o produto (método mais largo)</span></div>
+    </div>
+    <p class="nota">${selCat.value}: ${DEF[selCat.value] || ""}</p>
+  </div>`;
+}
 function desenharProdutos() {
-  const [nv, tc] = selPT.value.split("|");
+  fichaProduto();
   const s = estado.prod === "T" ? ["T"] : ["M", "H"];
-  const ls = EST.filter(e => e.nv === nv && e.tc === tc && e.N >= MIN_N[nv] && e.r_T != null)
-    .map(e => ({ rotulo: e.p, T: e.r_T, M: e.r_M, H: e.r_H, pT: e.pct_T, n: e.N, rt: e.rt_T, cob: e.cob }))
-    .sort((a, b) => b.T - a.T);
+  const ls = produtosDaCategoria().map(e => ({ rotulo: e.p, pc: e.pc, T: e.r_T, M: e.r_M, H: e.r_H, pT: e.pct_T, n: e.N, rt: e.rt_T, cob: e.cob }));
+  document.getElementById("tit-cat").textContent = `${selCat.value}${selSub.value ? " · " + selSub.value : ""}: todos os produtos`;
   legenda(document.getElementById("leg-prod"), s);
   barras(document.getElementById("graf-prod"), ls, s,
-    (l, x) => `<b>${l.rotulo}</b><br>${NOME[x]}: ${fmt(l[x])} com 65+ para cada um com menos de 25 (estimativa)<br>${fmt(l.pT)}% com 65 anos ou mais<br>${fmtInt(l.n)} estabelecimentos com o produto` +
-      (l.rt != null ? `<br>Todos os produtores dos municípios com o produto: ${fmt(l.rt)}` : ""),
+    (l, x) => `<b>${l.rotulo}</b><br>${NOME[x]}: ${fmt(l[x])} com 65+ para cada um com menos de 25 (estimativa)<br>${fmt(l.pT)}% com 65 anos ou mais<br>${fmtInt(l.n)} estabelecimentos com o produto<br><i>clique para ver a ficha</i>`,
     [{ t: "Produto", f: l => l.rotulo }, { t: "Razão (estimativa)", f: l => fmt(l.T) }, { t: "Mulheres", f: l => fmt(l.M) },
      { t: "Homens", f: l => fmt(l.H) }, { t: "% 65+", f: l => fmt(l.pT) }, { t: "Estabelecimentos", f: l => fmtInt(l.n) },
      { t: "Todos os produtores dos municípios", f: l => fmt(l.rt) }, { t: "Cobertura", f: l => l.cob != null ? fmt(100 * l.cob, 0) + "%" : "" }]);
+  // clique na barra seleciona o produto
+  document.querySelectorAll("#graf-prod .barras .trilho").forEach((t, i) => {
+    t.style.cursor = "pointer";
+    t.addEventListener("click", () => { prodSel = ls[i].pc; selProd.value = prodSel; fichaProduto();
+      document.getElementById("ficha-prod").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+  });
+  const [nv] = selPT.value.split("|");
   document.getElementById("nota-prod").textContent =
-    `Aparecem os produtos com pelo menos ${fmtInt(MIN_N[nv])} estabelecimentos e 30 produtores jovens estimados no território. ` +
-    `"Todos os produtores dos municípios" é o método mais largo, que soma todos os produtores, de qualquer atividade, dos municípios que têm o produto. "Cobertura" é a parte do total oficial de estabelecimentos que entrou na conta (municípios em sigilo ficam de fora).`;
+    `Aparecem os produtos com pelo menos ${fmtInt(MIN_N[nv])} estabelecimentos no território. "Sem dado": menos de 30 produtores jovens estimados para calcular a razão. ` +
+    `Categorias adaptadas da Classificação Central de Produtos (CPC 2.1) da ONU, usada pela FAO. ` +
+    `"Todos os produtores dos municípios" soma todos os produtores, de qualquer atividade, dos municípios que têm o produto.`;
 }
-selPT.addEventListener("change", desenharProdutos);
+selPT.addEventListener("change", montarCats);
+selCat.addEventListener("change", () => { selSub.value = ""; montarSubs(); });
+selSub.addEventListener("change", montarProds);
+selProd.addEventListener("change", () => { prodSel = selProd.value; fichaProduto(); });
 document.querySelector('.seg[data-alvo="prod"]').addEventListener("click", e => {
-  const bt = e.target.closest("button"); if (!bt) return; estado.prod = bt.dataset.v; desenharProdutos();
+  const bt = e.target.closest("button"); if (!bt) return;
+  e.currentTarget.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === bt));
+  estado.prod = bt.dataset.v; desenharProdutos();
 });
-if (EST.length) desenharProdutos();
+if (EST.length) montarCats();
 
 // municípios especializados
 const esp = D.especializados.map(o => ({ rotulo: `${o.cultura} (${o.n_municipios})`, T: o.razao_T, M: o.razao_M, H: o.razao_H, pT: o.pct_T, n: o.n_municipios, cultura: o.cultura }))
