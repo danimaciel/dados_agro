@@ -52,15 +52,16 @@ culturas_mun <- perfil %>%
 estimativa <- NULL
 if (file.exists("dados/indicadores/estimativa_produtos.csv.gz")) {
   estimativa <- read_csv("dados/indicadores/estimativa_produtos.csv.gz", show_col_types = FALSE,
-                         col_types = cols(.default = "c", razao_65_por_menos25 = "d", pct_65mais = "d",
-                                          N_oficial = "d", razao_todos_produtores = "d", cobertura = "d")) %>%
+                         col_types = cols(.default = "c", razao_destaque = "d", pct_65mais = "d",
+                                          N_oficial = "d", razao_todos_destaque = "d", cobertura = "d")) %>%
     mutate(s = sx(sexo)) %>%
     left_join(ler_config("config/categorias_produtos.csv") %>%
                 select(tabela, produto_cod, categoria, subcategoria, nome_curto),
               by = c("tabela", "produto_cod")) %>%
     mutate(produto = coalesce(nome_curto, produto), categoria = coalesce(categoria, "Outros")) %>%
     select(nv = nivel, tc = terr_cod, tn = terr_nome, pc = produto_cod, p = produto, cat = categoria, sub = subcategoria, s,
-           r = razao_65_por_menos25, pct = pct_65mais, N = N_oficial, rt = razao_todos_produtores, cob = cobertura) %>%
+           j = jovem_destaque, r = razao_destaque, pct = pct_65mais, N = N_oficial, rt = razao_todos_destaque, cob = cobertura) %>%
+    mutate(j = if_else(j == "menos de 25", 25L, 35L)) %>%
     mutate(across(c(r, pct, rt), r1), cob = round(cob, 3), p = str_remove(p, "\\s*\\*$")) %>%
     pivot_wider(names_from = s, values_from = c(r, pct, rt), names_sep = "_") %>%
     select(-any_of(c("rt_M", "rt_H", "pct_M", "pct_H")))

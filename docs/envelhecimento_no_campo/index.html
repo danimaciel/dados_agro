@@ -294,24 +294,24 @@ function fichaProduto() {
   if (!e) { el.innerHTML = `<p class="nota">Nenhum produto com dados suficientes nesta categoria e território.</p>`; return; }
   el.innerHTML = `<div class="ficha">
     <h3>${e.p} <span style="font-size:1rem;color:var(--cafe-2)">· ${e.tn}</span></h3>
-    <p class="frase">${e.r_T != null ? `Para cada produtor com menos de 25 anos, há <b>${fmt(e.r_T)}</b> com 65 anos ou mais (estimativa).` : `Há poucos produtores jovens estimados para calcular a razão com segurança.`} Quem tem 65 anos ou mais dirige <b>${fmt(e.pct_T)}%</b> dos ${fmtInt(e.N)} estabelecimentos com o produto.</p>
+    <p class="frase">${e.r_T != null ? `Para cada produtor com menos de ${e.j} anos, há <b>${fmt(e.r_T)}</b> com 65 anos ou mais (estimativa).` : `Há poucos produtores jovens estimados para calcular a razão com segurança.`} Quem tem 65 anos ou mais dirige <b>${fmt(e.pct_T)}%</b> dos ${fmtInt(e.N)} estabelecimentos com o produto.</p>
     <div class="mini">
       <div><b>${fmt(e.r_M)}</b><span>razão entre as mulheres</span></div>
       <div><b>${fmt(e.r_H)}</b><span>razão entre os homens</span></div>
       <div><b>${fmt(e.rt_T)}</b><span>todos os produtores dos municípios com o produto (método mais largo)</span></div>
     </div>
-    <p class="nota">${selCat.value}: ${DEF[selCat.value] || ""}</p>
+    <p class="nota">${e.j === 35 ? `Aqui o corte de jovem é menos de 35 anos, porque há poucos produtores com menos de 25 neste território. Esta razão não é comparável às que usam menos de 25. ` : ""}${selCat.value}: ${DEF[selCat.value] || ""}</p>
   </div>`;
 }
 function desenharProdutos() {
   fichaProduto();
   const s = estado.prod === "T" ? ["T"] : ["M", "H"];
-  const ls = produtosDaCategoria().map(e => ({ rotulo: e.p, pc: e.pc, T: e.r_T, M: e.r_M, H: e.r_H, pT: e.pct_T, n: e.N, rt: e.rt_T, cob: e.cob }));
+  const ls = produtosDaCategoria().map(e => ({ rotulo: e.p + (e.j === 35 && e.r_T != null ? " *" : ""), j: e.j, pc: e.pc, T: e.r_T, M: e.r_M, H: e.r_H, pT: e.pct_T, n: e.N, rt: e.rt_T, cob: e.cob }));
   document.getElementById("tit-cat").textContent = `${selCat.value}${selSub.value ? " · " + selSub.value : ""}: todos os produtos`;
   legenda(document.getElementById("leg-prod"), s);
   barras(document.getElementById("graf-prod"), ls, s,
-    (l, x) => `<b>${l.rotulo}</b><br>${NOME[x]}: ${fmt(l[x])} com 65+ para cada um com menos de 25 (estimativa)<br>${fmt(l.pT)}% com 65 anos ou mais<br>${fmtInt(l.n)} estabelecimentos com o produto<br><i>clique para ver a ficha</i>`,
-    [{ t: "Produto", f: l => l.rotulo }, { t: "Razão (estimativa)", f: l => fmt(l.T) }, { t: "Mulheres", f: l => fmt(l.M) },
+    (l, x) => `<b>${l.rotulo}</b><br>${NOME[x]}: ${fmt(l[x])} com 65+ para cada um com menos de ${l.j} (estimativa)<br>${fmt(l.pT)}% com 65 anos ou mais<br>${fmtInt(l.n)} estabelecimentos com o produto<br><i>clique para ver a ficha</i>`,
+    [{ t: "Produto", f: l => l.rotulo }, { t: "Jovem: menos de", f: l => l.j }, { t: "Razão (estimativa)", f: l => fmt(l.T) }, { t: "Mulheres", f: l => fmt(l.M) },
      { t: "Homens", f: l => fmt(l.H) }, { t: "% 65+", f: l => fmt(l.pT) }, { t: "Estabelecimentos", f: l => fmtInt(l.n) },
      { t: "Todos os produtores dos municípios", f: l => fmt(l.rt) }, { t: "Cobertura", f: l => l.cob != null ? fmt(100 * l.cob, 0) + "%" : "" }]);
   // clique na barra seleciona o produto
@@ -322,7 +322,9 @@ function desenharProdutos() {
   });
   const [nv] = selPT.value.split("|");
   document.getElementById("nota-prod").textContent =
-    `Aparecem os produtos com pelo menos ${fmtInt(MIN_N[nv])} estabelecimentos no território. "Sem dado": menos de 30 produtores jovens estimados para calcular a razão. ` +
+    `Aparecem os produtos com pelo menos ${fmtInt(MIN_N[nv])} estabelecimentos no território. ` +
+    `* Razão com produtores com menos de 35 anos, usada quando há menos de 30 jovens com menos de 25: não compare com as barras sem asterisco. ` +
+    `"Sem dado": poucos jovens mesmo com menos de 35. ` +
     `Categorias adaptadas da Classificação Central de Produtos (CPC 2.1) da ONU, usada pela FAO. ` +
     `"Todos os produtores dos municípios" soma todos os produtores, de qualquer atividade, dos municípios que têm o produto.`;
 }

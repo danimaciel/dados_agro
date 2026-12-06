@@ -86,6 +86,7 @@ todos <- censo %>%
   mutate(s = sx(sexo_nome)) %>%
   group_by(terr_cod, s) %>%
   summarise(t_j25 = sum(valor[faixa == "<25"], na.rm = TRUE),
+            t_j35 = sum(valor[faixa %in% c("<25", "25-34")], na.rm = TRUE),
             t_v65 = sum(valor[faixa %in% c("65-74", "75+")], na.rm = TRUE), .groups = "drop")
 
 regiao_de <- function(cod) c("1" = "Norte", "2" = "Nordeste", "3" = "Sudeste", "4" = "Sul", "5" = "Centro-Oeste")[substr(cod, 1, 1)]
@@ -116,7 +117,8 @@ comp_ag <- bind_rows(
   comp %>% mutate(nivel = "regiao", terr_cod = substr(terr_cod, 1, 1)),
   comp %>% mutate(nivel = "uf", terr_cod = substr(terr_cod, 1, 2))
 ) %>% group_by(nivel, terr_cod, produto_cod, s) %>%
-  summarise(razao_todos_produtores = if_else(sum(t_j25) >= MIN_JOVENS, sum(t_v65) / sum(t_j25), NA_real_), .groups = "drop")
+  summarise(razao_todos_produtores = if_else(sum(t_j25) >= MIN_JOVENS, sum(t_v65) / sum(t_j25), NA_real_),
+            razao_todos_produtores_35 = if_else(sum(t_j35) >= MIN_JOVENS, sum(t_v65) / sum(t_j35), NA_real_), .groups = "drop")
 
 num <- function(x, d = 1) format(round(x, d), decimal.mark = ",", nsmall = d, trim = TRUE)
 
@@ -131,15 +133,27 @@ resultado <- est %>%
     cobertura = N_usado / N_oficial,
     razao_65_por_menos25 = if_else(est_menos25 >= MIN_JOVENS, est_65mais / est_menos25, NA_real_),
     razao_65_por_menos35 = if_else(est_menos35 >= MIN_JOVENS, est_65mais / est_menos35, NA_real_),
-    pct_65mais = if_else(est_decl > 0, 100 * est_65mais / est_decl, NA_real_),
-    frase = if_else(!is.na(razao_65_por_menos25), sprintf(
-      "Estimativa: para cada %s de %s com menos de 25 anos, há %s com 65 anos ou mais.",
-      if_else(s == "M", "produtora", "produtor"), str_remove(produto_nome, "\\s*(em gr.o|em casca|em am.ndoa|\\().*$"), num(razao_65_por_menos25)), "")
+    pct_65mais = if_else(est_decl > 0, 100 * est_65mais / est_decl, NA_real_)
+  ) %>%
+  # Corte de "jovem" na razão de destaque: menos de 25 anos quando a razão total
+  # do produto no território é calculável com esse corte; senão, menos de 35
+  # (o mesmo corte para total, mulheres e homens, para que sejam comparáveis).
+  group_by(nivel, terr_cod, produto_cod) %>%
+  mutate(jovem_destaque = if_else(any(s == "T" & !is.na(razao_65_por_menos25)), "menos de 25", "menos de 35")) %>%
+  ungroup() %>%
+  mutate(
+    razao_destaque = if_else(jovem_destaque == "menos de 25", razao_65_por_menos25, razao_65_por_menos35),
+    razao_todos_destaque = if_else(jovem_destaque == "menos de 25", razao_todos_produtores, razao_todos_produtores_35),
+    frase = if_else(!is.na(razao_destaque), sprintf(
+      "Estimativa: para cada %s de %s com %s anos, há %s com 65 anos ou mais.",
+      if_else(s == "M", "produtora", "produtor"), str_remove(produto_nome, "\\s*(em gr.o|em casca|em am.ndoa|\\().*$"),
+      jovem_destaque, num(razao_destaque)), "")
   ) %>%
   select(nivel, terr_cod, terr_nome, tabela, produto_cod, produto = produto_nome, grupo_cod = atividade_cod, sexo,
          n_municipios, N_oficial, N_usado, cobertura, peso_fallback,
          est_decl, est_menos25, est_menos35, est_65mais,
-         razao_65_por_menos25, razao_65_por_menos35, pct_65mais, razao_todos_produtores, frase) %>%
+         razao_65_por_menos25, razao_65_por_menos35, jovem_destaque, razao_destaque, pct_65mais,
+         razao_todos_produtores, razao_todos_produtores_35, razao_todos_destaque, frase) %>%
   arrange(factor(nivel, c("brasil", "regiao", "uf")), terr_cod, desc(N_oficial), sexo)
 
 write_csv(resultado, "dados/indicadores/estimativa_produtos.csv.gz", na = "")

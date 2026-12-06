@@ -74,6 +74,8 @@ if (file.exists("dados/indicadores/estimativa_produtos.csv.gz")) {
   checar(all(abs(soma$d65) < 0.01 & abs(soma$d25) < 0.01), "Estimativa: mulheres + homens não somam o total")
   checar(all(ep$cobertura <= 1.01, na.rm = TRUE), "Estimativa: soma municipal maior que o total oficial")
   checar(all(ep$pct_65mais >= 0 & ep$pct_65mais <= 100, na.rm = TRUE), "Estimativa: percentual fora de 0 a 100")
+  corte <- ep %>% group_by(nivel, terr_cod, produto_cod) %>% summarise(n = n_distinct(jovem_destaque), .groups = "drop")
+  checar(all(corte$n == 1), "Estimativa: corte de jovens diferente entre total, mulheres e homens")
 }
 
 if (length(erros)) {
