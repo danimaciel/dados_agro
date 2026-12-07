@@ -1,4 +1,5 @@
 fonte,arquivo,situacao,linhas,data_hora
-Censo Agro 2017 - tabela 6878,dados/sidra/censo_idade.csv.gz,atualizada,1510920,2026-12-05 18:37
-PAM - tabela 5457,dados/sidra/pam.csv.gz,atualizada,1925368,2026-12-05 18:44
 Censo Agro 2017 - tabelas 6955 e 6957,dados/sidra/censo_produtos.csv.gz,atualizada,699402,2026-12-05 18:49
+Censo Agro 2017 - tabela 6878,dados/sidra/censo_idade.csv.gz,atualizada,1510920,2026-12-07 17:48
+PAM - tabela 5457,dados/sidra/pam.csv.gz,atualizada,1925368,2026-12-07 17:59
+Censo Agro 2017 - tabelas de produtos e espécies,dados/sidra/censo_produtos.csv.gz,atualizada,1508306,2026-12-07 18:24
