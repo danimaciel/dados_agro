@@ -110,7 +110,7 @@
 <section id="sec-prod">
   <div class="wrap">
     <h2>Por produto (estimativa)</h2>
-    <p class="intro">O Censo não publica a idade do produtor por produto. Esta estimativa usa, em cada município, o número de estabelecimentos com o produto e a idade dos produtores do grupo de atividade dele (lavoura permanente ou temporária), e soma os municípios. Supõe que, dentro do município, quem tem o produto tem a mesma idade dos demais produtores do seu grupo.</p>
+    <p class="intro">O Censo não publica a idade do produtor por produto. Esta estimativa usa, em cada município, o número de estabelecimentos com o produto ou a espécie e a idade dos produtores do grupo de atividade correspondente (lavouras, horticultura e floricultura, pecuária, aquicultura, florestas plantadas ou florestas nativas), e soma os municípios. Supõe que, dentro do município, quem tem o produto tem a mesma idade dos demais produtores do seu grupo.</p>
     <div class="busca">
       <select id="sel-prod-terr" aria-label="Território"></select>
       <select id="sel-cat" aria-label="Categoria"></select>
@@ -258,7 +258,7 @@ const terrs = [...new Map(EST.map(e => [e.nv + e.tc, e])).values()]
   .sort((a, b) => ["brasil", "regiao", "uf"].indexOf(a.nv) - ["brasil", "regiao", "uf"].indexOf(b.nv) || a.tn.localeCompare(b.tn));
 selPT.innerHTML = terrs.map(t => `<option value="${t.nv}|${t.tc}">${t.nv === "regiao" ? "Região " : ""}${t.tn}</option>`).join("");
 estado.prod = "T";
-let prodSel = "111647"; // café arábica
+let prodSel = "6955-111647"; // café arábica
 const noTerr = () => { const [nv, tc] = selPT.value.split("|"); return EST.filter(e => e.nv === nv && e.tc === tc); };
 const visivel = e => e.N >= MIN_N[e.nv] && e.pct_T != null;
 function montarCats() {
@@ -284,7 +284,8 @@ function produtosDaCategoria() {
 function montarProds() {
   const ps = produtosDaCategoria();
   selProd.innerHTML = ps.slice().sort((a, b) => a.p.localeCompare(b.p)).map(e => `<option value="${e.pc}">${e.p}</option>`).join("");
-  if (!ps.some(e => e.pc === prodSel)) prodSel = ps[0]?.pc;
+  // ao trocar de categoria, abre o produto com mais estabelecimentos
+  if (!ps.some(e => e.pc === prodSel)) prodSel = ps.slice().sort((a, b) => b.N - a.N)[0]?.pc;
   selProd.value = prodSel;
   desenharProdutos();
 }
@@ -390,7 +391,7 @@ document.getElementById("metodo").innerHTML = [
   `<b>Fonte:</b> IBGE, Censo Agropecuário 2017 (tabela ${D.meta.tabela_censo}), e Produção Agrícola Municipal (PAM, tabela 5457), via API SIDRA.`,
   `<b>Quem é o produtor:</b> a pessoa que dirige o estabelecimento. O Censo registra um por estabelecimento; o indicador não inclui as outras pessoas da família que trabalham.`,
   `<b>Jovem:</b> menos de 25 anos no Brasil, nas regiões, nos estados e nos municípios especializados; menos de 35 anos em cada município. A razão só aparece com pelo menos 30 jovens no recorte.`,
-  `<b>Estimativa por produto:</b> em cada município, os estabelecimentos com o produto (tabelas 6955 e 6957) recebem a estrutura de idade e sexo dos produtores do grupo de atividade do produto; a soma dos municípios dá o estado, a região e o Brasil. Onde o grupo não tem produtores com idade declarada, usa-se a estrutura de todos os produtores do município.`,
+  `<b>Estimativa por produto:</b> em cada município, os estabelecimentos com o produto ou a espécie (lavouras, horticultura, floricultura, pecuária, produtos de origem animal, aquicultura, silvicultura e extração vegetal) recebem a estrutura de idade e sexo dos produtores do grupo de atividade correspondente; a soma dos municípios dá o estado, a região e o Brasil. Onde o grupo não tem produtores com idade declarada, usa-se a estrutura de todos os produtores do município.`,
   `<b>Grupo de atividade, não cultura:</b> nas tabelas públicas do Censo, a idade do produtor só cruza com o grupo de atividade principal (lavoura temporária, lavoura permanente, pecuária...).`,
   `<b>Mulheres:</b> quando o casal dirige junto, o Censo costuma registrar o homem, então a direção das mulheres fica subestimada.`,
   `<b>Anos diferentes:</b> o Censo é de 2017. A especialização dos municípios usa a PAM de 2017; as culturas na ficha do município usam a PAM de ${D.meta.ano_pam}.`

@@ -59,6 +59,7 @@ if (file.exists("dados/indicadores/estimativa_produtos.csv.gz")) {
                 select(tabela, produto_cod, categoria, subcategoria, nome_curto),
               by = c("tabela", "produto_cod")) %>%
     mutate(produto = coalesce(nome_curto, produto), categoria = coalesce(categoria, "Outros")) %>%
+    mutate(produto_cod = paste(tabela, produto_cod, sep = "-")) %>%
     select(nv = nivel, tc = terr_cod, tn = terr_nome, pc = produto_cod, p = produto, cat = categoria, sub = subcategoria, s,
            j = jovem_destaque, r = razao_destaque, pct = pct_65mais, N = N_oficial, rt = razao_todos_destaque, cob = cobertura) %>%
     mutate(j = if_else(j == "menos de 25", 25L, 35L)) %>%

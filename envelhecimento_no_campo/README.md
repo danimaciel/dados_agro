@@ -28,7 +28,7 @@ O script instala os pacotes que faltarem e roda as cinco etapas:
 | 1 | `R/01_descobrir_tabelas.R` | Procura no IBGE as tabelas do Censo 2017 que cruzam idade do produtor com atividade e sexo, e escolhe a melhor (`config/censo.csv`). Só roda na primeira vez. |
 | 2 | `R/02_coletar_censo.R` | Coleta o número de estabelecimentos por idade, atividade e sexo, para Brasil, regiões, UFs e municípios. |
 | 3 | `R/03_coletar_pam.R` | Coleta a PAM (área colhida e valor da produção) de 2017 e do último ano. |
-| 3b | `R/03b_coletar_produtos.R` | Coleta o número de estabelecimentos com cada produto, por município (tabelas 6955 e 6957). |
+| 3b | `R/03b_coletar_produtos.R` | Coleta o número de estabelecimentos com cada produto ou espécie, por município, nas tabelas listadas em `config/produtos_censo.csv`: lavouras (6955, 6957), horticultura (6953), floricultura (6951), espécies da pecuária (6907), leite, ovos, lã e apicultura (6912, 6918, 6928, 6930, 6940, 6935), aquicultura (6938), silvicultura (6945) e extração vegetal (6949). |
 | 4 | `R/04_indicadores.R` | Calcula os indicadores e o perfil produtivo municipal. |
 | 4b | `R/04b_estimativa_produtos.R` | Estima o envelhecimento dos produtores de cada produto. |
 | 5 | `R/05_conferir.R` | Refaz as contas a partir dos dados brutos e para se algo não bater. |
@@ -36,7 +36,7 @@ O script instala os pacotes que faltarem e roda as cinco etapas:
 
 A coleta municipal faz algumas centenas de pedidos ao IBGE e pode levar de 30 minutos a uma hora.
 
-Também dá para rodar pelo GitHub: na aba **Actions**, escolha "Envelhecimento no campo - atualizar dados" e clique em **Run workflow**. A atualização automática roda a cada três meses.
+Também dá para rodar pelo GitHub: na aba **Actions**, escolha "Envelhecimento no campo - atualizar dados" e clique em **Run workflow**. A atualização automática roda a cada três meses. Para recoletar só as tabelas de produtos e espécies, marque a opção "Recoletar só as tabelas de produtos e espécies" ao disparar.
 
 ## Saídas
 
@@ -59,7 +59,7 @@ Também dá para rodar pelo GitHub: na aba **Actions**, escolha "Envelhecimento 
 - **Regiões e UFs** vêm direto do IBGE, nunca da soma de municípios.
 - **"Não se aplica"** (estabelecimentos sem produtor com idade, como os de governos e instituições) fica fora do denominador.
 
-- **Estimativa por produto**: em cada município, os estabelecimentos com o produto (tabelas 6955 e 6957, contando o produto como atividade principal ou não) recebem a estrutura de idade e sexo dos produtores do grupo de atividade do produto (lavoura permanente ou temporária). A soma dos municípios dá UF, região e Brasil. A suposição é que, dentro do município, quem tem o produto tem a mesma estrutura de idade e sexo dos demais produtores do seu grupo. Onde o grupo não tem produtores com idade declarada, usa-se a estrutura de todos os produtores do município (`peso_fallback` mostra quanto). Municípios com o número de estabelecimentos em sigilo ficam de fora (`cobertura` mostra quanto do total oficial entrou). A razão de destaque (`razao_destaque`) usa os menores de 25 anos quando a razão total do produto no território é calculável com esse corte, e os menores de 35 quando não é; `jovem_destaque` diz qual corte foi usado, sempre o mesmo para total, mulheres e homens. A coluna `razao_todos_produtores` repete o método mais largo, usado no painel Café em Números: todos os produtores, de qualquer atividade, dos municípios que têm o produto.
+- **Estimativa por produto**: em cada município, os estabelecimentos com o produto ou a espécie (contando como atividade principal ou não) recebem a estrutura de idade e sexo dos produtores do grupo de atividade correspondente: lavoura permanente ou temporária, horticultura e floricultura, pecuária (espécies e produtos de origem animal), aquicultura, florestas plantadas (silvicultura) ou florestas nativas (extração vegetal). A soma dos municípios dá UF, região e Brasil. A suposição é que, dentro do município, quem tem o produto tem a mesma estrutura de idade e sexo dos demais produtores do seu grupo. Onde o grupo não tem produtores com idade declarada, usa-se a estrutura de todos os produtores do município (`peso_fallback` mostra quanto). Municípios com o número de estabelecimentos em sigilo ficam de fora (`cobertura` mostra quanto do total oficial entrou). A razão de destaque (`razao_destaque`) usa os menores de 25 anos quando a razão total do produto no território é calculável com esse corte, e os menores de 35 quando não é; `jovem_destaque` diz qual corte foi usado, sempre o mesmo para total, mulheres e homens. A coluna `razao_todos_produtores` repete o método mais largo, usado no painel Café em Números: todos os produtores, de qualquer atividade, dos municípios que têm o produto.
 
 - **Categorias de produto**: `config/categorias_produtos.csv` liga cada produto do Censo a uma categoria, subcategoria, nome curto e produto correspondente da PAM; `config/categorias.csv` traz a definição de cada categoria e o grupo correspondente na Classificação Central de Produtos (CPC 2.1) da ONU, usada pela FAO, da qual as categorias foram adaptadas. São usadas nos filtros da página.
 
