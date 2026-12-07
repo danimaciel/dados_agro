@@ -64,7 +64,7 @@ frac_total <- frac %>% filter(atividade_cod == TOTAL_ATIV) %>% select(-atividade
 # estabelecimentos com cada produto, por município
 n_mun <- prod %>%
   filter(nivel == "municipio", !str_detect(produto_nome, regex("^total$", TRUE))) %>%
-  transmute(tabela, terr_cod, produto_cod, produto_nome, atividade_cod = grupo_cod, N = valor, N_sig = sigilo)
+  transmute(tabela, origem, terr_cod, produto_cod, produto_nome, atividade_cod = grupo_cod, N = valor, N_sig = sigilo)
 
 est_mun <- n_mun %>%
   filter(!N_sig, !is.na(N), N > 0) %>%
@@ -93,12 +93,12 @@ regiao_de <- function(cod) c("1" = "Norte", "2" = "Nordeste", "3" = "Sudeste", "
 
 nomes_uf <- censo %>% filter(nivel == "uf") %>% distinct(terr_cod, terr_nome)
 oficial <- prod %>% filter(nivel != "municipio") %>%
-  transmute(nivel, terr_cod, produto_cod, N_oficial = valor)
+  transmute(nivel, terr_cod, tabela, produto_cod, N_oficial = valor)
 
 agregar <- function(df, nivel, chave) {
   df %>%
     mutate(nivel = nivel, terr_cod = chave(terr_cod)) %>%
-    group_by(nivel, terr_cod, tabela, produto_cod, produto_nome, atividade_cod, s) %>%
+    group_by(nivel, terr_cod, tabela, origem, produto_cod, produto_nome, atividade_cod, s) %>%
     summarise(N_usado = sum(N), peso_fallback = sum(N[fallback]) / sum(N),
               est_decl = sum(e_decl), est_menos25 = sum(e_j25), est_menos35 = sum(e_j35),
               est_65mais = sum(e_v65), n_municipios = n_distinct(terr_cod_orig), .groups = "drop")
@@ -110,21 +110,21 @@ est <- bind_rows(
   agregar(base, "uf", function(x) substr(x, 1, 2))
 )
 
-comp <- n_mun %>% filter(!N_sig, !is.na(N), N > 0) %>% distinct(terr_cod, produto_cod) %>%
+comp <- n_mun %>% filter(!N_sig, !is.na(N), N > 0) %>% distinct(terr_cod, tabela, produto_cod) %>%
   inner_join(todos, by = "terr_cod", relationship = "many-to-many")
 comp_ag <- bind_rows(
   comp %>% mutate(nivel = "brasil", terr_cod = "1"),
   comp %>% mutate(nivel = "regiao", terr_cod = substr(terr_cod, 1, 1)),
   comp %>% mutate(nivel = "uf", terr_cod = substr(terr_cod, 1, 2))
-) %>% group_by(nivel, terr_cod, produto_cod, s) %>%
+) %>% group_by(nivel, terr_cod, tabela, produto_cod, s) %>%
   summarise(razao_todos_produtores = if_else(sum(t_j25) >= MIN_JOVENS, sum(t_v65) / sum(t_j25), NA_real_),
             razao_todos_produtores_35 = if_else(sum(t_j35) >= MIN_JOVENS, sum(t_v65) / sum(t_j35), NA_real_), .groups = "drop")
 
 num <- function(x, d = 1) format(round(x, d), decimal.mark = ",", nsmall = d, trim = TRUE)
 
 resultado <- est %>%
-  left_join(oficial, by = c("nivel", "terr_cod", "produto_cod")) %>%
-  left_join(comp_ag, by = c("nivel", "terr_cod", "produto_cod", "s")) %>%
+  left_join(oficial, by = c("nivel", "terr_cod", "tabela", "produto_cod")) %>%
+  left_join(comp_ag, by = c("nivel", "terr_cod", "tabela", "produto_cod", "s")) %>%
   mutate(
     terr_nome = case_when(nivel == "brasil" ~ "Brasil",
                           nivel == "regiao" ~ regiao_de(terr_cod),
@@ -138,7 +138,7 @@ resultado <- est %>%
   # Corte de "jovem" na razão de destaque: menos de 25 anos quando a razão total
   # do produto no território é calculável com esse corte; senão, menos de 35
   # (o mesmo corte para total, mulheres e homens, para que sejam comparáveis).
-  group_by(nivel, terr_cod, produto_cod) %>%
+  group_by(nivel, terr_cod, tabela, produto_cod) %>%
   mutate(jovem_destaque = if_else(any(s == "T" & !is.na(razao_65_por_menos25)), "menos de 25", "menos de 35")) %>%
   ungroup() %>%
   mutate(
@@ -149,7 +149,7 @@ resultado <- est %>%
       if_else(s == "M", "produtora", "produtor"), str_remove(produto_nome, "\\s*(em gr.o|em casca|em am.ndoa|\\().*$"),
       jovem_destaque, num(razao_destaque)), "")
   ) %>%
-  select(nivel, terr_cod, terr_nome, tabela, produto_cod, produto = produto_nome, grupo_cod = atividade_cod, sexo,
+  select(nivel, terr_cod, terr_nome, tabela, origem, produto_cod, produto = produto_nome, grupo_cod = atividade_cod, sexo,
          n_municipios, N_oficial, N_usado, cobertura, peso_fallback,
          est_decl, est_menos25, est_menos35, est_65mais,
          razao_65_por_menos25, razao_65_por_menos35, jovem_destaque, razao_destaque, pct_65mais,

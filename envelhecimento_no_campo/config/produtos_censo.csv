@@ -1,3 +1,16 @@
-tabela,nome,c_produto,variavel,variavel_nome,grupo_cod
-6955,"Produção, Valor da produção, Venda, Valor da venda, Colheita, Área plantada e Efetivos das plantações da lavoura permanente nos estabelecimentos agropecuários, por tipologia, produtos da lavoura permanente, condição do produtor em relação às terras e grupos de atividade econômica",227,9504,Número de estabelecimentos agropecuários com 50 pés e mais existentes da lavoura permanente,111521
-6957,"Produção, Valor da produção, Venda, Valor da venda e Área colhida da lavoura temporária nos estabelecimentos agropecuários, por tipologia, produtos da lavoura temporária, condição do produtor em relação às terras e grupos de atividade econômica",226,10084,Número de estabelecimentos agropecuários com lavoura temporária,111519
+tabela,origem,c_produto,variavel,grupo_cod,produto_fixo
+6955,Lavoura permanente,227,9504,111521,
+6957,Lavoura temporária,226,10084,111519,
+6953,Horticultura,228,2312,111520,
+6951,Floricultura,12519,2557,111520,
+6907,Pecuária (espécie),12443,10010,111523,
+6912,Produtos de origem animal,,2072,111523,Leite de vaca
+6918,Produtos de origem animal,,2203,111523,Leite de búfala
+6928,Produtos de origem animal,,2214,111523,Leite de cabra
+6930,Produtos de origem animal,,9536,111523,Leite de ovelha
+6930,Produtos de origem animal,,2234,111523,Lã
+6940,Produtos de origem animal,,2285,111523,Ovos de galinha
+6935,Produtos de origem animal,,2242,111523,Apicultura (mel e outros)
+6938,Aquicultura,12739,2259,111526,
+6945,Silvicultura,231,10067,111524,
+6949,Extração vegetal,229,10071,111525,
