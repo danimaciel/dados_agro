@@ -70,7 +70,7 @@ sidra_parse <- function(txt) {
       str_detect(rot, regex("\\bidade\\b", TRUE)) ~ "idade",
       str_detect(rot, regex("sexo", TRUE)) ~ "sexo",
       str_detect(rot, regex("atividade", TRUE)) ~ "atividade",
-      str_detect(rot, regex("^produto", TRUE)) ~ "produto",
+      str_detect(rot, regex("^produto|^esp.cie", TRUE)) ~ "produto",
       TRUE ~ NA_character_
     )
     if (k == "V") novo[names(df) == k] <- "valor_bruto"

@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "17 6 5 */3 *"   # dia 5 a cada três meses, 3h17 de Brasília
   workflow_dispatch:
+    inputs:
+      so_produtos:
+        description: "Recoletar só as tabelas de produtos e espécies"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -31,6 +36,8 @@ jobs:
 
       - name: Coletar, calcular e conferir
         run: Rscript rodar.R
+        env:
+          SO_PRODUTOS: ${{ inputs.so_produtos && '1' || '0' }}
 
       - name: Resumo da coleta
         if: always()
