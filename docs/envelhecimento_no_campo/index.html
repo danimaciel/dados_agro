@@ -18,8 +18,18 @@
   body{font-family:var(--sans);color:var(--cafe);background:var(--fundo);line-height:1.55;font-size:17px}
   a{color:var(--vinho)}
   .wrap{max-width:980px;margin:0 auto;padding:0 20px}
-  .topo{padding:14px 0;border-bottom:1px solid var(--linha);font-size:.92rem}
-  .topo a{text-decoration:none}
+  .abas{position:sticky;top:0;z-index:15;background:rgba(251,247,239,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--linha)}
+  .abas .wrap{display:flex;gap:4px;overflow-x:auto;white-space:nowrap;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
+  .abas a{text-decoration:none;color:var(--cafe-2);font-size:.93rem;padding:7px 12px;border-radius:999px}
+  .abas a[aria-current="page"]{background:var(--cafe);color:#fff}
+  .abas a.voltar{color:var(--vinho);font-weight:600;padding-left:0}
+  .pagina[hidden]{display:none}
+  section.pagina{border-bottom:none;min-height:60vh}
+  .atalhos{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}
+  .atalhos a{display:block;background:var(--fundo);border:1px solid var(--linha);border-radius:14px;padding:16px 18px;text-decoration:none;color:var(--cafe)}
+  .atalhos a:hover{border-color:var(--vinho)}
+  .atalhos b{display:block;font-family:var(--serif);font-size:1.15rem;color:var(--vinho)}
+  .atalhos span{font-size:.9rem;color:var(--cafe-2)}
   header{padding:48px 0 36px;background:var(--palha)}
   .eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;color:var(--cafe-2);font-weight:600}
   h1{font-family:var(--serif);font-weight:600;font-size:clamp(2rem,5vw,3rem);line-height:1.1;margin:8px 0 14px}
@@ -72,18 +82,38 @@
 </style>
 </head>
 <body>
-<div class="topo"><div class="wrap"><a href="../">← dados_agro</a></div></div>
+<nav class="abas" aria-label="Páginas">
+  <div class="wrap">
+    <a class="voltar" href="../" title="Voltar ao dados_agro">←</a>
+    <a href="#inicio" data-p="inicio">Início</a>
+    <a href="#atividades" data-p="atividades">Atividades</a>
+    <a href="#estados" data-p="estados">Estados</a>
+    <a href="#produtos" data-p="produtos">Produtos</a>
+    <a href="#especializados" data-p="especializados">Onde a cultura domina</a>
+    <a href="#municipio" data-p="municipio">Municípios</a>
+    <a href="#metodo" data-p="metodo">Como foi feito</a>
+  </div>
+</nav>
 
-<header>
+<header class="pagina" data-pagina="inicio">
   <div class="wrap">
     <div class="eyebrow">Censo Agropecuário 2017</div>
     <h1>Envelhecimento no campo</h1>
     <p class="lead">Quem vai dirigir os estabelecimentos agropecuários do Brasil daqui a dez anos? Uma forma simples de olhar para isso é contar quantos produtores mais velhos existem para cada produtor jovem.</p>
     <div class="hero" id="hero"></div>
+    <h2 style="margin-top:40px">O que você quer ver?</h2>
+    <div class="atalhos">
+      <a href="#atividades"><b>Por atividade</b><span>Lavouras, pecuária, florestas, aquicultura e pesca</span></a>
+      <a href="#estados"><b>Por estado</b><span>As 27 unidades da federação, com mulheres e homens</span></a>
+      <a href="#produtos"><b>Por produto</b><span>Quase 300 produtos e espécies, por categoria (estimativa)</span></a>
+      <a href="#especializados"><b>Onde a cultura domina</b><span>Municípios em que uma cultura vale metade da produção</span></a>
+      <a href="#municipio"><b>No seu município</b><span>A ficha de cada um dos 5.563 municípios</span></a>
+      <a href="#metodo"><b>Como foi feito</b><span>Fontes, escolhas e limites</span></a>
+    </div>
   </div>
 </header>
 
-<section>
+<section class="pagina" data-pagina="atividades">
   <div class="wrap">
     <h2>Por grupo de atividade</h2>
     <p class="intro">Produtores com 65 anos ou mais para cada produtor com menos de 25 anos, segundo a atividade principal do estabelecimento.</p>
@@ -95,7 +125,7 @@
   </div>
 </section>
 
-<section>
+<section class="pagina" data-pagina="estados">
   <div class="wrap">
     <h2>Por estado</h2>
     <p class="intro" id="intro-uf"></p>
@@ -107,7 +137,7 @@
   </div>
 </section>
 
-<section id="sec-prod">
+<section id="sec-prod" class="pagina" data-pagina="produtos">
   <div class="wrap">
     <h2>Por produto (estimativa)</h2>
     <p class="intro">O Censo não publica a idade do produtor por produto. Esta estimativa usa, em cada município, o número de estabelecimentos com o produto ou a espécie e a idade dos produtores do grupo de atividade correspondente (lavouras, horticultura e floricultura, pecuária, aquicultura, florestas plantadas ou florestas nativas), e soma os municípios. Supõe que, dentro do município, quem tem o produto tem a mesma idade dos demais produtores do seu grupo.</p>
@@ -128,7 +158,7 @@
   </div>
 </section>
 
-<section>
+<section class="pagina" data-pagina="especializados">
   <div class="wrap">
     <h2>Onde uma cultura domina</h2>
     <p class="intro">O Censo não cruza a idade do produtor com cada cultura. Para chegar perto, reunimos os municípios em que uma cultura responde por metade ou mais do valor da produção agrícola (PAM 2017) e olhamos os produtores do grupo de atividade dela nesses municípios. Não é o retrato do produtor de café, e sim do Brasil onde o café domina.</p>
@@ -136,7 +166,7 @@
   </div>
 </section>
 
-<section>
+<section class="pagina" data-pagina="municipio">
   <div class="wrap">
     <h2>No seu município</h2>
     <p class="intro">Nos municípios, os produtores com menos de 25 anos costumam ser poucos. Por isso, aqui a comparação é com quem tem menos de 35 anos.</p>
@@ -149,7 +179,7 @@
   </div>
 </section>
 
-<section>
+<section class="pagina" data-pagina="metodo">
   <div class="wrap">
     <h2>Como foi feito</h2>
     <ul class="metodo" id="metodo"></ul>
@@ -396,6 +426,44 @@ document.getElementById("metodo").innerHTML = [
   `<b>Mulheres:</b> quando o casal dirige junto, o Censo costuma registrar o homem, então a direção das mulheres fica subestimada.`,
   `<b>Anos diferentes:</b> o Censo é de 2017. A especialização dos municípios usa a PAM de 2017; as culturas na ficha do município usam a PAM de ${D.meta.ano_pam}.`
 ].map(x => `<li>${x}</li>`).join("");
+// ---- páginas (abas) com endereço próprio: #pagina?parametros ----
+const PAGINAS = [...document.querySelectorAll(".pagina")].map(x => x.dataset.pagina);
+function lerHash() {
+  const [p, q] = location.hash.slice(1).split("?");
+  return { p: PAGINAS.includes(p) ? p : "inicio", q: new URLSearchParams(q || "") };
+}
+let mudandoPeloEndereco = false;
+function mostrar() {
+  const { p, q } = lerHash();
+  document.querySelectorAll(".pagina").forEach(x => x.hidden = x.dataset.pagina !== p);
+  document.querySelectorAll(".abas a[data-p]").forEach(a => a.dataset.p === p ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  document.querySelector(`.abas a[data-p="${p}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  mudandoPeloEndereco = true;
+  if (p === "produtos" && EST.length) {
+    if (q.get("t") && [...selPT.options].some(o => o.value === q.get("t"))) { selPT.value = q.get("t"); montarCats(); }
+    if (q.get("c") && [...selCat.options].some(o => o.value === q.get("c"))) { selCat.value = q.get("c"); selSub.value = ""; montarSubs(); }
+    if (q.get("p")) { prodSel = q.get("p"); montarProds(); }
+  }
+  if (p === "municipio" && q.get("m")) {
+    const m = D.municipios.find(x => x.c === q.get("m")); if (m) { busca.value = rotMun(m); ficha(m); }
+  }
+  mudandoPeloEndereco = false;
+}
+function guardar(p, params) {
+  if (mudandoPeloEndereco) return;
+  const q = new URLSearchParams(params).toString();
+  history.replaceState(null, "", "#" + p + (q ? "?" + q : ""));
+}
+let ultimaPagina = null;
+addEventListener("hashchange", () => { const p = lerHash().p; if (p !== ultimaPagina) scrollTo(0, 0); ultimaPagina = p; mostrar(); });
+// guardar as escolhas no endereço
+const guardarProduto = () => guardar("produtos", { t: selPT.value, c: selCat.value, p: prodSel || "" });
+[selPT, selCat, selSub, selProd].forEach(el => el.addEventListener("change", guardarProduto));
+document.getElementById("graf-prod").addEventListener("click", () => setTimeout(guardarProduto, 0));
+busca.addEventListener("change", () => { const m = D.municipios.find(x => rotMun(x) === busca.value); if (m) guardar("municipio", { m: m.c }); });
+ultimaPagina = lerHash().p;
+mostrar();
+
 document.getElementById("rodape").innerHTML = `Atualizado em ${D.meta.gerado}. Projeto de <a href="https://github.com/danimaciel">Daniela Maciel</a>, com dados públicos do IBGE.`;
 </script>
 </body>
